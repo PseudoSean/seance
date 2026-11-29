@@ -12,7 +12,8 @@ import {
 import {
 	BASKET,
 	BED,
-	BENCH,
+	STEREO,
+	BAR,
 	CHAIR_PARTS,
 	CHAIRS,
 	CURTAIN_ROD,
@@ -25,6 +26,31 @@ import {
 	windowMotion,
 	windowWeather,
 } from "../../../client/js/scenes/ps/room";
+
+/** Whether [x, y] lies in the polygon `o` or within half a pixel of its edge. */
+function inPolygon(o: number[][], [x, y]: number[]): boolean {
+	let inside = false;
+	let near = Infinity;
+
+	for (let k = 0, j = o.length - 1; k < o.length; j = k++) {
+		const [xi, yi] = o[k];
+		const [xj, yj] = o[j];
+
+		if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) {
+			inside = !inside;
+		}
+
+		const dx = xj - xi;
+		const dy = yj - yi;
+		const t = Math.max(
+			0,
+			Math.min(1, ((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1))
+		);
+		near = Math.min(near, Math.hypot(x - (xi + t * dx), y - (yi + t * dy)));
+	}
+
+	return inside || near <= 0.5;
+}
 
 describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", function () {
 	const markup = roomMarkup();
@@ -626,7 +652,7 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 		});
 	});
 
-	describe("the dining set at the centre, solid; a bench where it stood (the user, 2026-11-27)", function () {
+	describe("the dining set at the centre, solid (the user, 2026-11-27)", function () {
 		const onRug = (x: number, z: number, reach: number) =>
 			Math.hypot(x, z - 0.1) + reach <= 2.5;
 
@@ -660,16 +686,116 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 			expect(of("rail").length).to.be.at.least(1);
 		});
 
-		it("gives the table no blue band, and the room a bench wholly on the rug where the table stood", function () {
+		it("gives the table no blue band", function () {
 			const at = markup.indexOf('<g class="ps-yt-p-table">');
 			const end = markup.indexOf('<g class="ps-yt-p-', at + 10);
 			// No band round the pedestal (a cylinder in the blue class); the blue teapot is a sprite, not a polygon.
 			expect(markup.slice(at, end)).to.not.match(
 				/<polygon points="[^"]*" class="ps-yt-c-blue"/
 			);
-			expect(ROOM_PIECES).to.include("ps-yt-p-bench");
-			expect(markup).to.include('<g class="ps-yt-p-bench">');
-			expect(onRug(BENCH.x, BENCH.z, BENCH.length / 2 + 0.05)).to.equal(true);
+		});
+	});
+
+	describe('a kitchenette and a wet bar (the user, 2026-11-28: either a tiny kitchen or a wet bar, "I rather like the idea of both")', function () {
+		const kitchen = (() => {
+			const at = markup.indexOf('<g class="ps-yt-p-kitchen">');
+			return markup.slice(at, markup.indexOf('<g class="ps-yt-p-', at + 10));
+		})();
+
+		it("keeps the bar and the sink where a 1440-wide window shows them: along the wall short of a = 0.2", function () {
+			expect(BAR.bottles.length, "bottles").to.be.at.least(4);
+			expect(BAR.hanging.length, "glasses hanging").to.be.at.least(3);
+			expect(BAR.tumblers.length, "tumblers").to.be.at.least(2);
+			[
+				...BAR.bottles,
+				...BAR.hanging,
+				...BAR.tumblers,
+				BAR.shaker[0],
+				BAR.basin[0],
+				BAR.tap[0],
+			].forEach((a) => expect(a).to.be.below(0.2));
+			// The tap stands behind the basin, toward the wall.
+			expect(BAR.tap[0]).to.be.closeTo(BAR.basin[0], 0.02);
+			expect(BAR.tap[1]).to.be.below(BAR.basin[1] - 0.14);
+		});
+
+		it("draws the bar: bottles, glasses hanging and on the shelf, a wine cooler's glass door with bottles lying in it", function () {
+			expect(kitchen.split('class="ps-yt-c-mirror"').length - 1, "glass").to.be.at.least(
+				BAR.hanging.length + BAR.tumblers.length
+			);
+			expect(kitchen).to.match(/<polygon points="[^"]*" class="ps-yt-c-monitor"/);
+			const ends = ["green", "thermos", "jarAmber"]
+				.map(
+					(c) =>
+						[
+							...kitchen.matchAll(
+								new RegExp(`<polygon points="([^"]*)" class="ps-yt-c-${c}"`, "g")
+							),
+						].filter((m) => m[1].trim().split(/\s+/).length >= 12).length
+				)
+				.reduce((p, q) => p + q, 0);
+			expect(ends, "bottle ends in the cooler").to.be.at.least(8);
+		});
+
+		it("gives the sink its tap", function () {
+			expect(kitchen).to.include('class="ps-yt-s-tin"');
+		});
+	});
+
+	describe('a stereo where the bench stood (the user, 2026-11-28: "replace it with a cool stereo system")', function () {
+		const stereo = (() => {
+			const at = markup.indexOf('<g class="ps-yt-p-stereo">');
+			return at < 0 ? "" : markup.slice(at, markup.indexOf('<g class="ps-yt-p-', at + 10));
+		})();
+
+		it("stands it wholly on the rug in the bench's place, and the bench gone", function () {
+			expect(ROOM_PIECES).to.include("ps-yt-p-stereo");
+			expect(ROOM_PIECES).to.not.include("ps-yt-p-bench");
+			expect(markup).to.not.include("ps-yt-p-bench");
+			expect(stereo).to.not.equal("");
+			expect(
+				Math.hypot(STEREO.x + 1.45, STEREO.z + 0.35),
+				"about where the bench stood"
+			).to.be.below(0.5);
+			expect(Math.hypot(STEREO.x, STEREO.z - 0.1) + STEREO.length / 2 + 0.05).to.be.at.most(
+				2.5
+			);
+		});
+
+		it("turns its face toward the eye, within 45°, so its speakers, meters and records show", function () {
+			const eye = ROOM_GEOMETRY.eye;
+			const toEye = Math.atan2(eye[2] - STEREO.z, eye[0] - STEREO.x);
+			let d = Math.atan2(STEREO.nz, STEREO.nx) - toEye;
+
+			while (d > Math.PI) {
+				d -= 2 * Math.PI;
+			}
+
+			while (d < -Math.PI) {
+				d += 2 * Math.PI;
+			}
+
+			expect(Math.abs(d)).to.be.below(Math.PI / 4);
+		});
+
+		it("is a stereo: two speakers with a cone and a tweeter each, a record on a turntable, a receiver's two meters, records on its shelves", function () {
+			const discs = (c: string) =>
+				[
+					...stereo.matchAll(
+						new RegExp(`<polygon points="([^"]*)" class="ps-yt-c-${c}"`, "g")
+					),
+				].filter((m) => m[1].trim().split(/\s+/).length >= 12).length;
+			expect(discs("ironMid"), "two cones and two tweeters").to.be.at.least(4);
+			expect(discs("monitor"), "the record").to.be.at.least(1);
+			expect(
+				stereo.split('class="ps-yt-c-jarAmber"').length - 1,
+				"the meters"
+			).to.be.at.least(2);
+			// The sleeves' spines in their many colours.
+			const spines = ["rug", "cream", "blue", "gold", "green"].filter((c) =>
+				stereo.includes(`class="ps-yt-c-${c}"`)
+			);
+			expect(spines.length).to.be.at.least(4);
 		});
 	});
 
@@ -744,14 +870,14 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 			const at = markup.indexOf('<g class="ps-yt-shadows"');
 			expect(at).to.be.above(markup.indexOf('<g class="ps-yt-p-rug">'));
 			const first = Math.min(
-				...["stove", "table", "chair", "bench", "closet", "bed", "kitchen"].map((p) =>
+				...["stove", "table", "chair", "stereo", "closet", "bed", "kitchen"].map((p) =>
 					markup.indexOf(`<g class="ps-yt-p-${p}">`)
 				)
 			);
 			expect(at).to.be.below(first);
 			const g = /<g class="ps-yt-shadows" opacity="([\d.]+)">(.*?)<\/g>/.exec(markup)!;
 			expect(Number(g[1]), "no more than a fifth black").to.be.at.most(0.2);
-			// The stove, the table, two chairs, the bench, the basket, and the seven pieces along the wall.
+			// The stove, the table, two chairs, the stereo, the basket, and the seven pieces along the wall.
 			expect(g[2].split("<polygon").length - 1).to.be.at.least(13);
 		});
 
@@ -924,6 +1050,69 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 				expect(counts.length, c).to.be.at.least(1);
 				counts.forEach((k) => expect(k, `${c}: a rounded silhouette`).to.be.at.least(16));
 			}
+		});
+
+		it("keeps every top and pattern of the bedding inside its own rounded outline: no plate overhanging it (2026-11-28)", function () {
+			const polys = [...bed.matchAll(/<polygon points="([^"]*)" class="([^"]*)"/g)].map(
+				(m) => ({
+					pts: m[1]
+						.trim()
+						.split(/\s+/)
+						.map((q) => q.split(",").map(Number)),
+					cls: m[2],
+				})
+			);
+			const inOne = (outlines: number[][][], q: number[]) =>
+				outlines.some((o) => inPolygon(o, q));
+			const span = (l: number[][]) =>
+				(Math.max(...l.map((v) => v[0])) - Math.min(...l.map((v) => v[0]))) *
+				(Math.max(...l.map((v) => v[1])) - Math.min(...l.map((v) => v[1])));
+			// Each soft piece's outline; for the throw, the largest gold one (the finials are gold too).
+			const outlinesOf = (c: string) => {
+				const l = polys
+					.filter((p) => p.cls === `ps-yt-c-${c}` && p.pts.length >= 16)
+					.map((p) => p.pts);
+				return c === "gold" ? [...l].sort((p, q) => span(q) - span(p)).slice(0, 1) : l;
+			};
+			const checks: Array<[string, string]> = [
+				["ps-yt-c-pillow ps-yt-f-top", "pillow"],
+				["ps-yt-c-mattress ps-yt-f-top", "mattress"],
+				["ps-yt-c-quiltTop", "blue"],
+				["ps-yt-c-sheet", "sheetSide"],
+				["ps-yt-c-gold ps-yt-f-top", "gold"],
+				["ps-yt-c-rug", "gold"],
+			];
+			for (const [c, of] of checks) {
+				const outlines = outlinesOf(of);
+				// The throw's stripes: the rug-red shapes about the throw (the wall rug over the bed is red too).
+				const box = outlines.flat();
+				const about = (q: number[]) =>
+					q[0] > Math.min(...box.map((v) => v[0])) - 6 &&
+					q[0] < Math.max(...box.map((v) => v[0])) + 6 &&
+					q[1] > Math.min(...box.map((v) => v[1])) - 6 &&
+					q[1] < Math.max(...box.map((v) => v[1])) + 6;
+				const tops = polys.filter(
+					(p) => p.cls === c && (c !== "ps-yt-c-rug" || p.pts.some(about))
+				);
+				expect(tops.length, c).to.be.at.least(1);
+				expect(outlines.length, `${of}'s outline`).to.be.at.least(1);
+				for (const t of tops) {
+					t.pts.forEach((q) =>
+						expect(
+							inOne(outlines, q),
+							`${c}: ${q.join(",")} inside the ${of}`
+						).to.equal(true)
+					);
+				}
+			}
+		});
+
+		it("stands the stove's body on its feet: no skirt round its foot with the hearth showing between (2026-11-28)", function () {
+			const at = markup.indexOf('<g class="ps-yt-p-stove">');
+			const stove = markup.slice(at, markup.indexOf('<g class="ps-yt-p-', at + 10));
+			// The skirt was an ironTop band a little wider than the body, uncapped, under it.
+			const bands = stove.split('class="ps-yt-c-ironTop"').length - 1;
+			expect(bands, "only the top plate's rim").to.equal(1);
 		});
 
 		it("stands the stove's front feet either side of its door, mirror images about the way it faces", function () {
