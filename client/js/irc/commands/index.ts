@@ -19,7 +19,6 @@ import type {Channel} from "../channel";
 import type {IrcClient} from "../client";
 import type {Command, InputOptions} from "../types";
 import {scriptManager} from "../scripting/manager";
-import {noteTypedMetadata} from "../avatars";
 import alias from "./alias";
 import away from "./away";
 import ban from "./ban";
@@ -52,6 +51,7 @@ import topic from "./topic";
 import who from "./who";
 import whois from "./whois";
 import {wordsOf} from "./words";
+import {noteTypedLine} from "../avatars";
 
 const modules: Command[] = [
 	alias,
@@ -246,10 +246,7 @@ function inputLine(
 		return;
 	}
 
-	// Its reply about our own avatar is shown; another device's is not (irc/avatars.ts).
-	if (cmd === "metadata") {
-		noteTypedMetadata(client);
+	if (client.send(line.slice(1))) {
+		noteTypedLine(client, line.slice(1)); // a `/metadata … avatar` (irc/avatars.ts)
 	}
-
-	client.send(line.slice(1));
 }
