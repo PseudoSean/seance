@@ -746,7 +746,26 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 				expect(b, "its label").to.match(/class="ps-yt-c-(cream|rugB)"/);
 				expect(b, "its foil").to.match(/class="ps-yt-c-(rug|gold|curtain)"/);
 				expect(b, "a glint along it").to.include('class="ps-yt-c-white"');
+				// Rounded (2026-11-30: "can you make the wine bottles more 3d?"): a shade across it from a
+				// highlight on top to shadow beneath, over its label so the label wraps round it, and its base's
+				// round end.
+				const round = b.indexOf('fill="url(#ps-yt-bottle-round)"');
+				expect(round, "its rounding shade").to.be.above(-1);
+				expect(round, "over its label").to.be.above(
+					b.search(/class="ps-yt-c-(cream|rugB)"/)
+				);
+				expect(
+					[
+						...b.matchAll(
+							/<polygon points="([^"]*)" class="ps-yt-c-[a-zA-Z]+ ps-yt-f-side"/g
+						),
+					].filter((m) => m[1].trim().split(/\s+/).length >= 12).length,
+					"its base's end"
+				).to.be.at.least(1);
 			}
+			expect(markup, "the rounding's stops take the hour's light").to.match(
+				/<linearGradient id="ps-yt-bottle-round"[^>]*>(<stop [^>]*class="ps-yt-c-(white|black) ps-yt-stop"[^>]*\/>){4,}/
+			);
 			const lastBottle = kitchen.lastIndexOf('<g class="ps-yt-winebottle">');
 			expect(
 				kitchen.indexOf('class="ps-yt-c-monitor ps-yt-coolerglass"', lastBottle),
@@ -1504,5 +1523,35 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 		const lit = markup.split('class="ps-l-pine-lit"').length - 1;
 		expect(lit, "pines in the windows").to.be.at.least(1);
 		expect(markup.split('class="ps-l-pine-trunk"').length - 1, "a trunk each").to.equal(lit);
+	});
+
+	describe('the window clouds made cheaper (the user, 2026-11-30: "make them cheaper, then let a few drift")', function () {
+		it("draws each moving window cloud as four blobs, no svg each", function () {
+			const motion = windowMotion("clear", false);
+			const clouds = [...motion.matchAll(/<div class="ps-ym-cloud"[^>]*>(.*?)<\/div>/g)].map(
+				(m) => m[1]
+			);
+			expect(clouds.length, "clouds in the windows").to.be.at.least(2);
+			for (const c of clouds) {
+				expect(c, "no svg").to.not.include("<svg");
+				expect(c.split("<i ").length - 1, "four blobs").to.equal(4);
+			}
+		});
+
+		it("marks the side windows' still clouds, which calm shows while the back window's drift", function () {
+			const still = windowWeather("clear", false);
+			const groups = [
+				...still.matchAll(/<g class="ps-yt-cloud ps-yt-still-clouds([^"]*)"/g),
+			].map((m) => m[1]);
+			expect(groups.length).to.be.at.least(3);
+			expect(
+				groups.filter((g) => g.includes("ps-yt-still-side")).length,
+				"the side windows'"
+			).to.be.at.least(1);
+			expect(
+				groups.filter((g) => !g.includes("ps-yt-still-side")).length,
+				"the back window's"
+			).to.be.at.least(1);
+		});
 	});
 });

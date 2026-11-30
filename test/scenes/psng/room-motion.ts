@@ -67,17 +67,62 @@ describe("the yurt's motion stylesheet (psng/room-motion.ts)", function () {
 		expect(css).to.contain(`(var(--y) - ${f.y + f.height / 2})`);
 	});
 
-	it("calm: the window clouds leave calm before the fire does, their still drawing shown (spec §11; plan 2, task 6)", function () {
-		expect(rule(".psng-calm ", "ps-ym-cloud", NONE), "the moving clouds out").to.equal(true);
+	it("calm: the back window's clouds drift, the side windows' rest on their still drawing (the user, 2026-11-30: \"make them cheaper, then let a few drift\")", function () {
+		const calmCloudRules = rules
+			.filter(
+				([sel, b]) =>
+					sel.includes(".psng-calm") && sel.includes(".ps-ym-cloud") && NONE.test(b)
+			)
+			.flatMap(([sel]) => sel.split(",").map((one) => one.trim()))
+			.filter((one) => one.includes(".psng-calm") && one.includes(".ps-ym-cloud"));
+		expect(calmCloudRules, "the side windows' rest").to.satisfy((l: string[]) =>
+			l.some((sel) => sel.includes('.ps-ym-pane:not([data-pane="back"]) .ps-ym-cloud'))
+		);
+		// One cloud drifts, whatever the weather or the device (§11.5: one costs a calm query less than a
+		// calm channel by day; two would cost more).
+		expect(calmCloudRules, "the back window's beyond its first rest").to.satisfy(
+			(l: string[]) =>
+				l.some((sel) =>
+					sel.includes('.ps-ym-pane[data-pane="back"] .ps-ym-cloud ~ .ps-ym-cloud')
+				)
+		);
+		// While the stove burns (scene.ts marks the room with the smoke's gate), that one leaves too, and the
+		// back window shows its still drawing, as calm did before (§11.5: with the fire, one drifting cloud
+		// cost a calm query five times a calm channel; without it, less than one).
+		expect(calmCloudRules, "while the fire burns, the back window's too").to.satisfy(
+			(l: string[]) => l.some((sel) => sel.includes(".ps-indoor.ps-ym-burn .ps-ym-cloud"))
+		);
+		expect(calmCloudRules.length, "nothing else leaves calm").to.equal(3);
 		expect(
-			rule(".psng-calm ", "ps-yt-still-clouds", /display:\s*inline/),
-			"the still ones back"
+			rule(".psng-calm .ps-indoor.ps-ym-burn ", "ps-yt-still-clouds", /display:\s*inline/),
+			"its still drawing back"
+		).to.equal(true);
+		expect(ROOM_MOTION_CSS, "nothing paused or stopped in place").to.not.match(
+			/animation:\s*none/
+		);
+		expect(ROOM_MOTION_CSS, "not keyed to the stars").to.not.contain(
+			".ps-ym-stars:not(.ps-off) ~"
+		);
+		expect(
+			rule(".psng-calm ", "ps-yt-still-side", /display:\s*inline/),
+			"the side windows' still ones back"
 		).to.equal(true);
 		const at = (cls: string, body: RegExp) =>
 			rules.findIndex(([sel, b]) => sel.includes(cls) && body.test(b));
-		expect(at(".psng-calm .ps-yt-still-clouds", /inline/), "after the swap").to.be.above(
+		expect(at(".psng-calm .ps-yt-still-side", /inline/), "after the swap").to.be.above(
 			at(".psng-m-clouds .ps-yt-still-clouds", NONE)
 		);
+	});
+
+	it("draws a window cloud as blobs, as the plains' are, not an svg each (cheaper to move)", function () {
+		expect(ROOM_MOTION_CSS).to.not.contain(".ps-ym-cloud > svg");
+		expect(rule("", "ps-ym-cloud", /aspect-ratio/), "its box").to.equal(true);
+		expect(
+			rules.some(
+				([sel, b]) => sel.includes(".ps-ym-cloud > i") && /border-radius:\s*50%/.test(b)
+			),
+			"its blobs"
+		).to.equal(true);
 	});
 
 	it("stars: out of the page without psng-m-stars, each twinkle in phase with it", function () {
