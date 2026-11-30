@@ -544,6 +544,18 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 					.map((p) => p.split(",").map(Number))
 			);
 
+		it("closes the roof collar underneath, behind the pipe: no see-through crescent either side of it (the user, 2026-11-30)", function () {
+			// Seen from below, the collar's open foot showed the roof through it, either side of the pipe.
+			const under = stoveGroup.indexOf('class="ps-yt-c-collar ps-yt-f-bottom"');
+			expect(under, "the collar's underside").to.be.above(-1);
+			const pipe = stoveGroup.indexOf('class="ps-yt-c-pipe"');
+			expect(under, "drawn behind the pipe").to.be.below(pipe);
+			const disc = (/<polygon points="([^"]*)" class="ps-yt-c-collar ps-yt-f-bottom"/.exec(
+				stoveGroup
+			) ?? ["", ""])[1];
+			expect(disc.trim().split(/\s+/).length, "a disc").to.be.at.least(16);
+		});
+
 		it("stands on the right, its plate wholly on the big rug, clear of the bed's foot post", function () {
 			expect(STOVE.x).to.be.within(1.7, 1.9);
 			expect(STOVE.z).to.be.within(0.3, 0.8);
@@ -756,6 +768,25 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 			expect(Math.abs(d)).to.be.below(Math.PI / 4);
 		});
 
+		it('raises the tone arm over the record on a pivot post, the record on a platter, all as solids (the user, 2026-11-30: "the record player needle arm looks unusually flat")', function () {
+			// The flat arm was a stroked line on the deck's top.
+			expect(stereo).to.not.include('class="ps-yt-s-tinL"');
+			const round = (c: string) =>
+				[
+					...stereo.matchAll(
+						new RegExp(`<polygon points="([^"]*)" class="ps-yt-c-${c}"`, "g")
+					),
+				].filter((m) => m[1].trim().split(/\s+/).length >= 12).length;
+			expect(round("tin"), "the pivot post").to.be.at.least(1);
+			expect(round("ironD"), "the platter's side").to.be.at.least(1);
+			// The arm, its headshell and its counterweight: box faces.
+			expect(
+				stereo.split('class="ps-yt-c-tinL').length - 1,
+				"the arm's faces"
+			).to.be.at.least(2);
+			expect(stereo, "its shadow on the record").to.include("ps-yt-s-black");
+		});
+
 		it("is a stereo: two speakers with a cone and a tweeter each, a record on a turntable, a receiver's two meters, records on its shelves", function () {
 			const discs = (c: string) =>
 				[
@@ -957,6 +988,24 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 			).to.be.at.least(STOVE.plate);
 		});
 
+		it('draws the wood basket in the round like the rest: a wicker body with its weave and rim, logs standing in it, their ends up (the user, 2026-11-30: "it looks unusually 2D")', function () {
+			const at = markup.indexOf('<g class="ps-yt-p-basket">');
+			const basket = markup.slice(at, markup.indexOf('<g class="ps-yt-p-', at + 10));
+			expect(at).to.be.above(-1);
+			// No flat picture: the old sprite was a translated, scaled group.
+			expect(basket).to.not.include('<g transform="translate');
+			const round = (c: string) =>
+				[
+					...basket.matchAll(
+						new RegExp(`<polygon points="([^"]*)" class="ps-yt-c-${c}"`, "g")
+					),
+				].filter((m) => m[1].trim().split(/\s+/).length >= 12).length;
+			expect(round("wicker"), "its round body").to.be.at.least(1);
+			expect(round("wickerD"), "its rim and weave").to.be.at.least(2);
+			expect(round("log"), "the logs' sides").to.be.at.least(3);
+			expect(round("logEnd"), "their ends").to.be.at.least(3);
+		});
+
 		it("paints the washstand's cupboard with the medallion and a pull, not the plain blue disc", function () {
 			const at = markup.indexOf('<g class="ps-yt-p-washstand">');
 			const wash = markup.slice(at, markup.indexOf('<g class="ps-yt-p-', at + 10));
@@ -1042,6 +1091,25 @@ describe("ps yurt: the room's markup (room.ts, docs/projects/ps-yurt.md §5)", f
 			expect(BED.quiltHem, "over the mattress's side").to.be.at.most(BED.mattressBottom);
 			expect(BED.quiltStart, "from the head, under the pillows").to.be.below(BED.pillowStart);
 			expect(BED.pillowBottom).to.equal(BED.quiltTop);
+		});
+
+		it("shades the floor under the bed, so the boards there read as floor in its shadow, not rails joining its legs (the user, 2026-11-30)", function () {
+			const frame = bed.indexOf('class="ps-yt-c-furn');
+			const shade = [
+				...bed.matchAll(
+					/<polygon points="([^"]*)" class="ps-yt-c-black" opacity="([\d.]+)"/g
+				),
+			];
+			expect(shade.length, "soft, in steps").to.be.at.least(3);
+			for (const m of shade) {
+				expect(m.index, "under the bed: drawn before its frame").to.be.below(frame);
+				expect(
+					m[1].trim().split(/\s+/).length,
+					"an ellipse, no straight edge"
+				).to.be.at.least(16);
+			}
+			const total = shade.reduce((p, m) => p + Number(m[2]), 0);
+			expect(total, "dark at its heart, not black").to.be.within(0.3, 0.5);
 		});
 
 		it("keeps every top and pattern of the bedding inside its own rounded outline: no plate overhanging it (2026-11-28)", function () {

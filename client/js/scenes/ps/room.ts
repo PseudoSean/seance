@@ -366,31 +366,6 @@ const SPR = {
 	tbowl: `<g transform="translate(0,-3)"><path d="M-10,-4 a10,7 0 0 0 20,0 Z" ${cls(
 		"china"
 	)}/><path d="M-10,-4 h20" ${cls(undefined, "blue")} stroke-width="2"/></g>`,
-	basket:
-		`<g transform="rotate(-18)"><rect x="-8" y="-74" width="13" height="66" rx="5" ${cls(
-			"log"
-		)}/></g>` +
-		[
-			[-18, -42, 10, 6],
-			[2, -48, 11, 7],
-			[20, -42, 9, 5.5],
-		]
-			.map(
-				([x, y, r, e]) =>
-					`<circle cx="${x}" cy="${y}" r="${r}" ${cls(
-						"log"
-					)}/><circle cx="${x}" cy="${y}" r="${e}" ${cls("logEnd")}/>`
-			)
-			.join("") +
-		`<path d="M-36,-40 L36,-40 L30,0 L-30,0 Z" ${cls("wicker")}/>` +
-		`<path d="M-35,-31 Q0,-27 35,-31 M-33,-20 Q0,-16 33,-20 M-31,-9 Q0,-5 31,-9" ${cls(
-			undefined,
-			"wickerD"
-		)} stroke-width="2" fill="none"/>` +
-		`<path d="M-20,-40 L-18,0 M0,-40 L0,0 M20,-40 L18,0" ${cls(
-			undefined,
-			"wickerD"
-		)} stroke-width="1.6"/>`,
 };
 
 /** Where the lit things stand, found while the pieces are drawn. */
@@ -460,6 +435,64 @@ export const CHAIR_PARTS: readonly Part[] = [
 
 function chair(fr: Frame): string {
 	return piece("chair", partsInFrame(fr, CHAIR_PARTS));
+}
+
+/** The logs standing in the wood basket: [x, z] from its middle, radius, height of the top. */
+const BASKET_LOGS: ReadonlyArray<readonly [number, number, number, number]> = [
+	[-0.065, 0.06, 0.044, 0.4],
+	[0.06, 0.065, 0.04, 0.43],
+	[0, -0.01, 0.05, 0.37],
+	[-0.06, -0.07, 0.042, 0.34],
+	[0.07, -0.05, 0.044, 0.41],
+];
+
+/**
+ * The wood basket in the round (2026-11-30: the flat picture "looks unusually 2D"): a wicker body
+ * 0.18 m in radius and 0.26 m high, its stakes and three woven bands, a rim, its inside dark through
+ * the opening; five logs standing in it, their pale ends up, drawn far to near, the body's front over
+ * their feet.
+ */
+function woodBasket(): string {
+	const [bx, bz] = BASKET;
+	const BR = 0.18;
+	const H = 0.26;
+	const eye = ROOM_GEOMETRY.eye;
+	const face = Math.atan2(eye[2] - bz, eye[0] - bx);
+	// The body's surface, s along it from the side facing the eye, at height t.
+	const Side = surface((sa, t): P3 => {
+		const ph = face + sa / BR;
+		return [bx + (BR + 0.002) * Math.cos(ph), t, bz + (BR + 0.002) * Math.sin(ph)];
+	});
+	const logs = BASKET_LOGS.map(([dx, dz, r, h]) => ({x: bx + dx, z: bz + dz, r, h}))
+		.sort((p, q) => depthOf([q.x, q.h, q.z]) - depthOf([p.x, p.h, p.z]))
+		.map(
+			(l) =>
+				cylinderSide(l.x, l.z, l.r, 0.05, l.h, cls("log")) +
+				poly3(circle3(l.x, l.h, l.z, l.r, 16), cls("logEnd")) +
+				poly3(
+					circle3(l.x, l.h + 0.001, l.z, l.r * 0.55, 12),
+					`fill="none" ${cls(undefined, "log")} stroke-width="0.8"`
+				)
+		)
+		.join("");
+	let weave = "";
+
+	for (let sa = -0.21; sa <= 0.215; sa += 0.06) {
+		weave += Side.rect(sa - 0.006, 0, sa + 0.006, H - 0.02, cls("wickerD"));
+	}
+
+	for (const t of [0.06, 0.13, 0.2]) {
+		weave += cylinderSide(bx, bz, BR + 0.003, t, t + 0.016, cls("wickerD"));
+	}
+
+	return (
+		poly3(circle3(bx, H + 0.015, bz, BR + 0.01, 24), cls("wicker")) +
+		poly3(circle3(bx, H + 0.016, bz, BR - 0.01, 24), cls("wickerD")) +
+		logs +
+		cylinderSide(bx, bz, BR, 0, H, cls("wicker")) +
+		weave +
+		cylinderSide(bx, bz, BR + 0.01, H - 0.015, H + 0.015, cls("wickerD"))
+	);
 }
 
 /** The sleeves' spines on the stereo's shelves, in turn. */
@@ -532,27 +565,49 @@ function stereo(at: Frame): string {
 				S.circle(m, 0.84, 0.013, cls("tin")),
 		});
 	};
-	const deck = box(fr, [-0.22, 0.22], [-0.16, 0.16], [0.55, 0.6], "woodL", {
-		top: (S) =>
-			S.circle(-0.04, 0, 0.125, cls("monitor")) +
-			S.circle(
-				-0.04,
-				0,
-				0.09,
-				`fill="none" ${cls(undefined, "ironMid")} ${thin(S, -0.04, 0, 0.005)}`
-			) +
-			S.circle(-0.04, 0, 0.04, cls("rug")) +
-			S.circle(-0.04, 0, 0.007, cls("tinL")) +
-			S.circle(0.16, -0.1, 0.022, cls("tin")) +
-			S.line(
-				[
-					[0.16, -0.1],
-					[0.13, 0.04],
-					[0.06, 0.07],
-				],
-				`fill="none" ${cls(undefined, "tinL")} ${thin(S, 0.12, 0, 0.012)}`
-			),
-	});
+	// The turntable (2026-11-30: its arm "looks unusually flat", a line painted on the deck): a plinth;
+	// the platter a low cylinder with the record and its label on it; the arm raised over the record on
+	// a pivot post, a counterweight behind it and the headshell at its tip, its shadow on the record.
+	const plinth = box(fr, [-0.22, 0.22], [-0.16, 0.16], [0.55, 0.6], "woodL");
+	const y = (c: number) => c * SCALE;
+	const [px, , pz] = fr.pt(-0.04, 0, 0);
+	const pr = 0.125 * SCALE;
+	const platter =
+		cylinderSide(px, pz, pr, y(0.6), y(0.615), cls("ironD")) +
+		poly3(circle3(px, y(0.615), pz, pr, 32), cls("monitor")) +
+		poly3(
+			circle3(px, y(0.6155), pz, 0.09 * SCALE, 28),
+			`fill="none" ${cls(undefined, "ironMid")} stroke-width="0.6"`
+		) +
+		poly3(circle3(px, y(0.616), pz, 0.04 * SCALE, 16), cls("rug")) +
+		poly3(circle3(px, y(0.6165), pz, 0.007 * SCALE, 8), cls("tinL"));
+	// The arm runs across the eye's view, from a pivot right of the platter: running toward the eye it
+	// foreshortened to a stub.
+	const pivot = fr.pt(0.185, 0.02, 0);
+	const tip = fr.pt(0.06, -0.02, 0);
+	const len = Math.hypot(tip[0] - pivot[0], tip[2] - pivot[2]);
+	// A frame whose `a` runs from the pivot to the tip.
+	const along = freeFrame(
+		pivot[0],
+		pivot[2],
+		(tip[2] - pivot[2]) / len,
+		-(tip[0] - pivot[0]) / len
+	);
+	const Deck = surface((a, b) => fr.pt(a, b, 0.6165));
+	const arm =
+		Deck.line(
+			[
+				[0.185, 0.02],
+				[0.06, -0.02],
+			],
+			`${cls(undefined, "black")} opacity=".3" ${thin(Deck, 0.12, 0, 0.012)}`
+		) +
+		box(along, [-0.035, -0.008], [-0.011, 0.011], [y(0.627), y(0.649)], "ironD") +
+		cylinderSide(pivot[0], pivot[2], 0.016, y(0.6), y(0.645), cls("tin")) +
+		poly3(circle3(pivot[0], y(0.645), pivot[2], 0.016, 16), cls("tinL")) +
+		box(along, [len - 0.008, len + 0.02], [-0.009, 0.009], [y(0.622), y(0.637)], "tin") +
+		box(along, [0, len], [-0.005, 0.005], [y(0.636), y(0.646)], "tinL");
+	const deck = plinth + platter + arm;
 	const onTop = [
 		{at: -0.46, svg: speaker(-0.6, -0.32)},
 		{at: 0, svg: deck},
@@ -680,6 +735,21 @@ const PIECES: Record<Piece, (fr: Frame, lights: Lights) => {d: number; svg: stri
 		const HEAD = -L;
 		const FOOT = L;
 		const T = 0.07;
+		// The floor under the bed in its shade (2026-11-30: its boards, seen under the frame, read as rails
+		// joining the legs): four soft steps, darkest under its front half, fading just past its front.
+		const Under = surface((a, b) => fr.pt(a, b, 0.007));
+
+		for (let k = 0; k < 4; k++) {
+			s += Under.ellipse(
+				0,
+				D - 0.32,
+				L + 0.04 - k * 0.08,
+				0.4 - k * 0.07,
+				`${cls("black")} opacity=".12"`,
+				40
+			);
+		}
+
 		const eye = ROOM_GEOMETRY.eye;
 		const across = (A: number) => surface((b, c) => fr.pt(A, b, c));
 		const seesPlus = (A: number) => {
@@ -1820,6 +1890,12 @@ export function roomMarkup(): string {
 		) +
 		cylinderSide(pipeX, pipeZ, 0.11, 0.76, 0.84, cls("collar")) +
 		poly3(circle3(pipeX, 0.84, pipeZ, 0.11, 24), cls("collarTop")) +
+		// The roof collar's underside, behind the pipe that rises into it (2026-11-30: seen from below, its
+		// open foot showed the roof through it either side of the pipe, a see-through partial ring).
+		poly3(
+			circle3(pipeX, pipeTop - 0.06, pipeZ, 0.13, 24),
+			'class="ps-yt-c-collar ps-yt-f-bottom"'
+		) +
 		cylinderSide(pipeX, pipeZ, 0.075, 0.84, pipeTop, cls("pipe")) +
 		[1.1, 1.6, 2.1]
 			.filter((h) => h + 0.04 < pipeTop - 0.1)
@@ -1986,7 +2062,7 @@ export function roomMarkup(): string {
 
 	things.push({
 		z: depthOf([BASKET[0], 0.3, BASKET[1]]),
-		svg: piece("basket", sprite([BASKET[0], 0, BASKET[1]], SPR.basket, 0.0062)),
+		svg: piece("basket", woodBasket()),
 	});
 	const standing = things
 		.filter((t) => t.z > NEAR)
