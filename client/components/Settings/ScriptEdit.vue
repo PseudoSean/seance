@@ -486,8 +486,11 @@ export default defineComponent({
 			pane,
 			() =>
 				document.querySelector<HTMLElement>(
-					`.settings-scripts a[href$="/scripts/${CSS.escape(id)}"]`
-				) ?? document.querySelector<HTMLElement>(".settings-scripts .scripts-actions .btn")
+					`.settings-scripts .scripts-list a[href$="/${CSS.escape(id)}"]`
+				) ??
+				document.querySelector<HTMLElement>(
+					".settings-scripts .scripts-actions .settings-action"
+				)
 		);
 		const codeHost = ref<HTMLElement>();
 		const editorReady = ref(false);
@@ -600,7 +603,7 @@ export default defineComponent({
 				persistNow();
 			}
 
-			void navigate("Scripts");
+			void navigate("Tools");
 		};
 
 		const onEscape = (layer: string | null) => {
@@ -742,7 +745,7 @@ export default defineComponent({
 					deleteScript(id);
 					script.value = undefined;
 					void scriptManager.reload();
-					void navigate("Scripts");
+					void navigate("Tools");
 				}
 			);
 		};

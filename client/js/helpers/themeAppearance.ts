@@ -28,9 +28,35 @@ for (const [dark, light] of THEME_PAIRS) {
 	PAIRS.set(light, {appearance: "light", partner: dark});
 }
 
+/** Which half of its pair a theme is, or null for one with no partner. */
+export function themeAppearance(theme: string): Appearance | null {
+	return PAIRS.get(theme)?.appearance ?? null;
+}
+
 /** The partner of a paired theme, or null. */
 export function themePartner(theme: string): string | null {
 	return PAIRS.get(theme)?.partner ?? null;
+}
+
+/**
+ * Which half of a pair the stylesheet link `#theme` should keep, when both
+ * halves are linked (`#theme` and `#theme-partner`, each under its own
+ * `prefers-color-scheme` media so the browser shows the right one by
+ * itself): whichever of the two it holds already, since a new href reloads
+ * it, else `shown`. A change of mode then changes no href at all, and the
+ * page never paints the wrong half while the right one loads; iOS 27.3
+ * starts a home-screen app as light for a moment and then turns it dark,
+ * which with one link flashed the light half on every launch.
+ */
+export function heldHalf(current: string | null, shown: string, partner: string): string {
+	return current === partner ? partner : shown;
+}
+
+/** The media query a paired theme's link carries, or null for one with no
+ * partner. */
+export function pairMedia(theme: string): string | null {
+	const pair = PAIRS.get(theme);
+	return pair ? `(prefers-color-scheme: ${pair.appearance})` : null;
 }
 
 /** The theme to load for `chosen`: its partner when following the system

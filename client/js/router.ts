@@ -1,8 +1,10 @@
 import {isPhoneLayout} from "./helpers/device";
 
+import {computed, ref} from "vue";
 import {
 	createRouter,
 	createWebHashHistory,
+	type RouteLocationNormalizedLoaded,
 	type RouteLocationRaw,
 	type RouteRecordName,
 } from "vue-router";
@@ -17,20 +19,21 @@ import OperPanel from "../components/Windows/OperPanel.vue";
 import BouncerPanel from "../components/Windows/BouncerPanel.vue";
 import RoutedChat from "../components/RoutedChat.vue";
 import {store} from "./store";
+import {forgetImagesOf} from "./helpers/imageCache";
 import socket from "./socket";
 
 import AppearanceSettings from "../components/Settings/Appearance.vue";
 import AvatarsSettings from "../components/Settings/Avatars.vue";
-import GeneralSettings from "../components/Settings/General.vue";
 import NotificationSettings from "../components/Settings/Notifications.vue";
 import TranslationSettings from "../components/Settings/Translation.vue";
 import AliasesOverlay from "../components/Settings/AliasesOverlay.vue";
-import ScriptSettings from "../components/Settings/Scripts.vue";
+import StylesheetOverlay from "../components/Settings/StylesheetOverlay.vue";
+import ToolsSettings from "../components/Settings/Tools.vue";
+import PrivacySettings from "../components/Settings/Privacy.vue";
 import ScriptEdit from "../components/Settings/ScriptEdit.vue";
 import NetworkSettings from "../components/Settings/Networks.vue";
 import {ClientChan, ClientNetwork} from "./types";
 import {brandingFeatures} from "./branding";
-import {shouldShowGeneralSettings} from "./helpers/settingsTabs";
 import {forgetTranslations} from "./translate/reader";
 import * as saved from "./irc/saved-networks";
 import {
@@ -88,14 +91,14 @@ const router = createRouter({
 					},
 				},
 				{
-					name: "General",
+					// Six pages since the settings were simplified
+					// (docs/resources/client-features.md § Settings pages);
+					// every address of the seven tabs before still lands on
+					// the page that holds what it showed. General's contents
+					// went to Privacy, Notifications and Tools; /settings
+					// opens Appearance.
 					path: "",
-					component: GeneralSettings,
-					beforeEnter() {
-						if (!shouldShowGeneralSettings()) {
-							return {name: "Appearance"};
-						}
-					},
+					redirect: {name: "Appearance"},
 				},
 				{
 					name: "Appearance",
@@ -103,14 +106,23 @@ const router = createRouter({
 					component: AppearanceSettings,
 				},
 				{
+					// Your own avatar on each network: a page of the Account
+					// tab, as a network's form is. Whose avatars load is on
+					// Privacy.
 					name: "Avatars",
 					path: "avatar",
 					component: AvatarsSettings,
+					meta: {tab: "Networks"},
 				},
 				{
 					name: "Notifications",
 					path: "notifications",
 					component: NotificationSettings,
+				},
+				{
+					name: "Privacy",
+					path: "privacy",
+					component: PrivacySettings,
 				},
 				{
 					name: "Translation",
@@ -119,19 +131,28 @@ const router = createRouter({
 				},
 				{
 					// Aliases were a tab of their own before they became the
-					// first row of the Scripts list.
+					// first row of the scripts list.
 					path: "aliases",
 					redirect: {name: "Aliases"},
 				},
 				{
-					name: "Scripts",
-					path: "scripts",
-					component: ScriptSettings,
-					// The aliases and a script's editor open over the list.
-					meta: {tab: "Scripts"},
+					// Scripts were a tab of their own before Tools held them.
+					path: "scripts/:rest(.*)*",
+					redirect(to) {
+						const rest = to.params.rest;
+						const tail = Array.isArray(rest) ? rest.join("/") : String(rest ?? "");
+						return `/settings/tools${tail ? `/${tail}` : ""}`;
+					},
+				},
+				{
+					name: "Tools",
+					path: "tools",
+					component: ToolsSettings,
+					// The aliases and a script's editor open over the page.
+					meta: {tab: "Tools"},
 					children: [
 						{
-							// An overlay over the list, as a script's editor is,
+							// An overlay over the page, as a script's editor is,
 							// and open whether Lua is on or not: aliases are not
 							// scripts.
 							name: "Aliases",
@@ -139,13 +160,19 @@ const router = createRouter({
 							component: AliasesOverlay,
 						},
 						{
-							// An overlay over the settings, the list still under it.
+							// The custom stylesheet, over the page the same way.
+							name: "Stylesheet",
+							path: "stylesheet",
+							component: StylesheetOverlay,
+						},
+						{
+							// An overlay over the settings, the page still under it.
 							name: "ScriptEdit",
 							path: ":id",
 							component: ScriptEdit,
 							beforeEnter() {
 								if (!store.state.settings.enableScripting) {
-									return {name: "Scripts"};
+									return {name: "Tools"};
 								}
 							},
 						},
@@ -379,7 +406,7 @@ router.beforeEach((to, from) => {
  * The conversation last shown: what "back" means (Escape on Help, the Android
  * back button) now that there is no history to step through.
  */
-let lastConversationId: number | undefined;
+const lastConversation = ref<number | undefined>(undefined);
 
 /**
  * Leave a page the user opened on purpose (settings, help, a network's form)
@@ -388,9 +415,9 @@ let lastConversationId: number | undefined;
  */
 function leavePage(): boolean {
 	const previous =
-		lastConversationId === undefined
+		lastConversation.value === undefined
 			? undefined
-			: store.getters.findChannel(lastConversationId);
+			: store.getters.findChannel(lastConversation.value);
 
 	if (previous) {
 		switchToChannel(previous.channel);
@@ -414,7 +441,7 @@ function leavePage(): boolean {
 
 router.afterEach((to, from) => {
 	if (showsChat(to.name)) {
-		lastConversationId = Number(to.params.id);
+		lastConversation.value = Number(to.params.id);
 	}
 
 	if (store.state.appLoaded) {
@@ -455,11 +482,59 @@ router.afterEach((to, from) => {
 
 				store.commit("translationRemoveMany", droppedIds);
 				forgetTranslations(droppedIds);
+				forgetImagesOf(dropped);
 				// The IRC layer must stop counting them as shown (bus-contract § 2).
 				socket.emit("history:trim", {target: channel.id, ids: droppedIds});
 			}
 		}
 	}
+});
+
+/** The pages drawn as a dialog over the conversation (Windows/Settings.vue's
+ * frame): Settings and everything under it, Help, the release notes, the
+ * oper panel and soju's networks. */
+const DIALOG_PAGES: ReadonlySet<RouteRecordName> = new Set([
+	"Help",
+	"Changelog",
+	"OperPanel",
+	"BouncerPanel",
+]);
+
+function isDialogPage(route: RouteLocationNormalizedLoaded): boolean {
+	return (
+		route.matched[0]?.path === "/settings" ||
+		(route.name !== undefined && route.name !== null && DIALOG_PAGES.has(route.name))
+	);
+}
+
+/**
+ * The conversation drawn under a dialog page, so Settings and the other
+ * dialogs open over the chat instead of in place of it (App.vue). It is the
+ * conversation last shown, as its plain RoutedChat route (search closes
+ * under a dialog), and the same component instance stays mounted, so
+ * closing the dialog shows it as it was. `null` on any other page, or when
+ * there is no conversation to show (the page loaded on Settings, or the
+ * channel has gone). Nobody reads it meanwhile: the router says "open 0"
+ * as it does for any page (below), and RoutedChat says "open" again when
+ * the dialog closes.
+ */
+const chatUnderlay = computed<RouteLocationNormalizedLoaded | null>(() => {
+	const id = lastConversation.value;
+
+	if (id === undefined || !isDialogPage(router.currentRoute.value)) {
+		return null;
+	}
+
+	if (!store.getters.findChannel(id)) {
+		return null;
+	}
+
+	// A resolved location carries everything a router-view reads to draw it
+	// (matched, params, name); it lacks only what a finished navigation adds.
+	return router.resolve({
+		name: "RoutedChat",
+		params: {id: String(id)},
+	}) as unknown as RouteLocationNormalizedLoaded;
 });
 
 /** The routes that show a conversation: the search panel opens beside it. */
@@ -519,6 +594,9 @@ if ("serviceWorker" in navigator) {
 
 export {
 	router,
+	chatUnderlay,
+	isDialogPage,
+	showsChat,
 	navigate,
 	switchToChannel,
 	onStandalonePage,

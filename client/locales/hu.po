@@ -2758,12 +2758,6 @@ msgctxt "dnd.scheduleEndAria"
 msgid "Do not disturb until"
 msgstr "Ne zavarjanak eddig:"
 
-#. Help paragraph under the do-not-disturb schedule in Settings → Notifications. {appName} is the app's name. 'push' means push notifications.
-#: client/components/Settings/Notifications.vue
-msgctxt "dnd.scheduleHint"
-msgid "While do not disturb is on, you show as away and nothing alerts you here or through push. Push stops on all your devices signed in to the same account. If no {appName} is open when a scheduled window starts, push stops once one opens. Same start and end: all day."
-msgstr "Amíg a Ne zavarjanak be van kapcsolva, távollévőként jelensz meg, és semmi sem értesít sem itt, sem push-értesítésben. A push minden olyan eszközödön leáll, amely ugyanabba a fiókba van bejelentkezve. Ha egy ütemezett időszak kezdetén egy {appName} sincs megnyitva, a push akkor áll le, amikor valamelyik megnyílik. Azonos kezdés és vége: egész nap."
-
 #. Screen-reader label of the do-not-disturb schedule's start time field.
 #: client/components/Settings/Notifications.vue
 msgctxt "dnd.scheduleStartAria"
@@ -2948,12 +2942,6 @@ msgctxt "form.autoconnect"
 msgid "Connect automatically when the app starts"
 msgstr "Automatikus kapcsolódás a program indításakor"
 
-#. Checkbox on the network edit form: show desktop notifications for this network's messages; the browser's permission ask fires when first saved.
-#: client/components/NetworkForm.vue:260
-msgctxt "form.browserNotifications"
-msgid "Browser notifications for this network"
-msgstr "Böngészőértesítések ehhez a hálózathoz"
-
 #. Tooltip of the question-mark icon next to the browser notifications checkbox on the network edit form.
 #: client/components/NetworkForm.vue:263
 msgctxt "form.browserNotificationsHelp"
@@ -3121,12 +3109,6 @@ msgstr "Soha nincs távol."
 msgctxt "form.pushHelp"
 msgid "Register this device for push notifications on this network. The server must support the draft/webpush capability. Push needs authentication, so this only appears with SASL configured. Each network is set up independently."
 msgstr "Regisztráld ezt az eszközt push-értesítésekre ezen a hálózaton. A szervernek támogatnia kell a draft/webpush képességet. A push hitelesítést igényel, ezért ez csak beállított SASL esetén jelenik meg. Minden hálózat külön állítható be."
-
-#. Checkbox on the network edit form: register this device for this network's push notifications.
-#: client/components/NetworkForm.vue:222
-msgctxt "form.pushNotifications"
-msgid "Push notifications for this network"
-msgstr "Push-értesítések ehhez a hálózathoz"
 
 #. Button on the network edit form next to the stale-push warning: re-subscribes this device for the network.
 #: client/components/NetworkForm.vue:244
@@ -14200,12 +14182,6 @@ msgctxt "settings.aliases.variablesHeading"
 msgid "Variables"
 msgstr "Változók"
 
-#. Checkbox in Settings > Appearance; when ticked, typing in the message input suggests completions for names, emoji and commands.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.autocomplete"
-msgid "Enable autocomplete"
-msgstr "Automatikus kiegészítés engedélyezése"
-
 #. Avatar loading choice.
 msgctxt "settings.appearance.avatarsAny"
 msgid "Any site"
@@ -14220,12 +14196,6 @@ msgstr "Minden avatár betöltődik. Bárki, akivel közös csatornán vagy, meg
 msgctxt "settings.appearance.avatarsHeading"
 msgid "Avatars"
 msgstr "Avatárok"
-
-#. Settings → Avatar: explains why avatars from untrusted sites are not loaded by themselves.
-#: client/components/Settings/Avatars.vue
-msgctxt "settings.appearance.avatarsHelp"
-msgid "Loading someone's avatar tells the site it is stored on your IP address and that you are looking at the chat. Pictures from sites you don't trust show as an initial until you load them from the person's profile (tap their avatar)."
-msgstr "Ha betöltöd valakinek az avatárját, az a webhely, ahol tárolják, megtudja az IP-címedet, és azt, hogy épp a csevegést nézed. A nem megbízható webhelyekről származó képek kezdőbetűként jelennek meg, amíg be nem töltöd őket az illető profiljából (koppints az avatárjára)."
 
 #. Avatar loading choice: no avatar pictures are loaded.
 msgctxt "settings.appearance.avatarsNone"
@@ -14247,36 +14217,25 @@ msgctxt "settings.appearance.avatarsPersonWhere"
 msgid "{network}, from {host}"
 msgstr "{network}, innen: {host}"
 
-#. Avatar loading choice.
-msgctxt "settings.appearance.avatarsTrusted"
-msgid "Trusted sites only (recommended)"
-msgstr "Csak megbízható webhelyekről (ajánlott)"
-
 #. Explains the "Trusted sites only" avatar loading choice.
 msgctxt "settings.appearance.avatarsTrustedHint"
 msgid "The network's own image host, sites your network lists, and the sites and people you trust."
 msgstr "A hálózat saját képtárhelye, a hálózatod által felsorolt webhelyek, valamint a megbízhatónak jelölt webhelyek és személyek."
 
-#. Checkbox in Settings > Appearance; when ticked, each user's name in chat is drawn in its own consistent color.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.coloredNicks"
-msgid "Enable colored nicknames"
-msgstr "Színes becenevek engedélyezése"
-
 #. Heading of the section in Settings > Appearance holding the user's own CSS. Keep the capitalization style of the source if possible.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/Tools.vue
 msgctxt "settings.appearance.customStylesheet"
 msgid "Custom Stylesheet"
 msgstr "Egyedi stíluslap"
 
 #. Visually hidden label of the custom stylesheet text area in Settings > Appearance, where CSS rules overriding the app's own styles can be entered.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/Tools.vue
 msgctxt "settings.appearance.customStylesheetHelp"
 msgid "Custom stylesheet. You can override any style with CSS here."
 msgstr "Egyedi stíluslap. Itt felülbírálható bármely stílus a CSS segítségével."
 
 #. Placeholder of the custom stylesheet text area in Settings > Appearance, written as a CSS comment. Keep the /* */ comment markers.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/Tools.vue
 msgctxt "settings.appearance.customStylesheetPlaceholder"
 msgid "/* You can override any style with CSS here */"
 msgstr "/* Itt felülbírálható bármely stílus a CSS segítségével */"
@@ -14329,53 +14288,17 @@ msgctxt "settings.appearance.fontSizeXlarge"
 msgid "Extra large"
 msgstr "Extra nagy"
 
-#. Checkbox in Settings > Appearance; when ticked, chat messages are rendered with Markdown styling such as bold text, code blocks and spoiler marks. Ellipsis is part of the copy.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.markdown"
-msgid "Render Markdown formatting (bold, code, spoilers…)"
-msgstr "Markdown-formázás megjelenítése (félkövér, kód, spoilerek…)"
-
-#. Settings → Appearance, switch above the theme picker: when on, a theme that has a light and a dark version shows the one matching the device's light or dark mode.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.matchSystemAppearance"
-msgid "Match the system's light or dark mode"
-msgstr "A rendszer világos vagy sötét módjának követése"
-
 #. Settings → Appearance, switch under the Font size heading, in the native apps only: when on, the app's text size follows the phone's own text-size setting and the slider is hidden.
 #: client/components/Settings/Appearance.vue
 msgctxt "settings.appearance.matchSystemTextSize"
 msgid "Match the system text size"
 msgstr "A rendszer szövegméretének követése"
 
-#. Checkbox in Settings > Appearance; when ticked, links to media are shown as an inline playable preview inside the chat instead of a plain link.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.media"
-msgid "Preview images, video and audio links inline"
-msgstr "Kép-, videó- és hanglinkek előnézete a szövegben"
-
-#. Radio option in Settings > Appearance; media previews load on their own as soon as a message contains one, which exposes your address to the media site. Em dash is part of the copy.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.mediaAlways"
-msgid "Show automatically — the media site sees your address as soon as a link appears"
-msgstr "Automatikus megjelenítés — a médiaoldal azonnal látja a címedet, amint megjelenik egy link"
-
-#. Radio option in Settings > Appearance; media previews stay behind a placeholder until you click them, so nothing is loaded from the media site before that. Em dash is part of the copy.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.mediaClick"
-msgid "Click to reveal — nothing is fetched from the media site until you ask to see it"
-msgstr "Kattintásra megjelenítés — semmi sem töltődik le a médiaoldalról, amíg meg nem nézed"
-
 #. Heading of the media preview section in Settings > Appearance, which controls how links to images, video and audio are shown in chat.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.mediaHeading"
 msgid "Media previews"
 msgstr "Médiaelőnézetek"
-
-#. Visually hidden group label of the two radio choices in Settings > Appearance that decide when media previews are fetched from their site.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.mediaRevealGroup"
-msgid "When to load previews"
-msgstr "Mikor töltődjenek be az előnézetek"
 
 # reused-from: settings.appearance.psWordsBubbles
 #. Option in Settings > Appearance > Look: each sender's messages grouped in bubbles beside their picture, and a private conversation drawn as a two-sided chat, as in a messaging app. The name of a look, not of a program.
@@ -14416,35 +14339,17 @@ msgctxt "settings.appearance.messageLayoutWorkspaceHint"
 msgid "each person's lines grouped under their name and picture, at full width"
 msgstr ""
 
-#. Heading of the message display section in Settings > Appearance.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.messagesHeading"
-msgid "Messages"
-msgstr "Üzenetek"
-
 #. Expansion of the acronym MOTD, shown as the abbreviation's hover tooltip on the Message Of The Day checkbox in Settings > Appearance.
 #: client/components/Settings/Appearance.vue
 msgctxt "settings.appearance.motdTitle"
 msgid "Message Of The Day"
 msgstr "Napi üzenet"
 
-#. Label of the text field in Settings > Appearance that sets the character(s) inserted after a completed user's name, for example a comma.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.nickPostfix"
-msgid "Nick autocomplete postfix"
-msgstr "Becenév automatikus kiegészítésének utótagja"
-
 #. Tooltip on the nick autocomplete postfix field in Settings > Appearance; explains what the field sets.
 #: client/components/Settings/Appearance.vue
 msgctxt "settings.appearance.nickPostfixHelp"
 msgid "Nick autocomplete postfix (for example a comma)"
 msgstr "Becenév automatikus kiegészítésének utótagja (például vessző)"
-
-#. Placeholder of the nick autocomplete postfix field in Settings > Appearance; keep the example punctuation (the quoted comma) as it shows what would be typed.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.nickPostfixPlaceholder"
-msgid "Nick autocomplete postfix (e.g. ', ')"
-msgstr "Becenév automatikus kiegészítésének utótagja (pl. ', ')"
 
 #. Settings → Appearance → Your own messages, radio option: your own messages sit on a lighter or darker background band.
 #: client/components/Settings/Appearance.vue
@@ -14675,18 +14580,6 @@ msgctxt "settings.appearance.showMotd"
 msgid "Show {motd}"
 msgstr "{motd} megjelenítése"
 
-#. Checkbox in Settings > Appearance; when ticked, message timestamps include the seconds as well as hours and minutes.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.showSeconds"
-msgid "Include seconds in timestamp"
-msgstr "Másodpercek megjelenítése az időbélyegben"
-
-#. Radio option in Settings > Appearance; joins and parts are compressed into one summary line to keep the chat short.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.statusCondensed"
-msgid "Condense status messages together"
-msgstr "Állapotüzenetek összevonása"
-
 #. Heading of the section in Settings > Appearance that controls how join, part and similar service notices are shown in chat.
 #: client/components/Settings/Appearance.vue
 msgctxt "settings.appearance.statusHeading"
@@ -14698,18 +14591,6 @@ msgstr "Állapotüzenetek"
 msgctxt "settings.appearance.statusHelp"
 msgid "Joins, parts, quits, kicks, nick changes, and mode changes"
 msgstr "Belépések, távozások, kilépések, kirúgások, becenév-változások és módváltozások"
-
-#. Radio option in Settings > Appearance; joins, parts and similar service notices are not shown at all.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.statusHidden"
-msgid "Hide all status messages"
-msgstr "Összes állapotüzenet elrejtése"
-
-#. Radio option in Settings > Appearance; every join, part or similar notice appears as its own line in the chat.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.statusShown"
-msgid "Show all status messages individually"
-msgstr "Összes állapotüzenet megjelenítése egyenként"
 
 #. Hint in Settings → Appearance (Android app) while the text size follows the system: where Android sets it. Use the names Android's own Settings app shows in this language.
 #: client/components/Settings/Appearance.vue
@@ -14729,95 +14610,59 @@ msgctxt "settings.appearance.theme"
 msgid "Theme"
 msgstr "Téma"
 
-#. Hint under the theme picker in Settings → Appearance, about the 'match the system's light/dark mode' switch. Theme names stay as they are. {dark} and {light} are the names of the pair's two themes.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.themePairHalves"
-msgid "{dark} in dark mode, {light} in light mode."
-msgstr "{dark} sötét módban, {light} világos módban."
-
-#. Hint under the theme picker in Settings → Appearance, about the 'match the system's light/dark mode' switch. Theme names stay as they are. The chosen theme has no light/dark partner: {theme} is its name, {pairs} a list of the paired themes ('Coffee / Creama, Cobalt / Frost, and Morning / Day').
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.themePairNone"
-msgid "{theme} looks the same in light and dark mode; {pairs} follow the system."
-msgstr "{theme} világos és sötét módban is ugyanúgy néz ki; a rendszert követő párok: {pairs}."
-
-#. Hint under the theme picker in Settings → Appearance, about the 'match the system's light/dark mode' switch. Theme names stay as they are. Shown while the switch is off.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.themePairOff"
-msgid "When on, each light/dark pair is one entry that shows the half matching the system."
-msgstr "Bekapcsolva minden világos/sötét pár egyetlen bejegyzés, amely a rendszerhez illő felét mutatja."
-
 #. The name of the button on a media preview that marks its site, sender or channel as always allowed to load; the words appear quoted inside the always-shown list's help sentence in Settings > Appearance.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedButtonName"
 msgid "Always show"
 msgstr "Mindig mutasd"
 
 #. Subheading in the always-shown media list of Settings > Appearance above the chat channel entries.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedChannels"
 msgid "Channels"
 msgstr "Csatornák"
 
 #. Button in Settings > Appearance beside the always-shown list heading; clicking removes every entry from that list.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedClear"
 msgid "Clear all"
 msgstr "Összes törlése"
 
-#. Shown under the always-shown media list in Settings > Appearance when it has no entries.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.trustedEmpty"
-msgid "Nothing yet."
-msgstr "Még semmi."
-
 #. Heading of the list in Settings > Appearance of sites, people and channels whose media always loads without asking.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedHeading"
 msgid "Always shown"
 msgstr "Mindig látható"
 
 #. Help line under the always-shown list in Settings > Appearance. {button} is the name of the preview button (settings.appearance.trustedButtonName, 'Always show'), rendered emphasized where the placeholder stands.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedHelp"
 msgid "Media in these scopes loads without asking. Add one with {button} on any preview."
 msgstr "Az ezekből a forrásokból származó média kérdés nélkül betöltődik. Újat a(z) {button} gombbal adhatsz hozzá bármelyik előnézetnél."
 
 #. Subheading in the always-shown media list of Settings > Appearance above the user account entries.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedPeople"
 msgid "People"
 msgstr "Személyek"
 
 #. Subheading in the always-shown media list of Settings > Appearance above the website entries.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.trustedSites"
 msgid "Sites"
 msgstr "Webhelyek"
 
 #. Tooltip and aria-label of the remove button on an entry of the always-shown media list in Settings > Appearance, for a website or a person. {name} is that site's host or the person's name. Clicking stops their media from loading automatically.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.untrustFrom"
 msgid "Stop always showing from {name}"
 msgstr "Ne mutasd mindig innen: {name}"
 
 #. Tooltip and aria-label of the remove button on an entry of the always-shown media list in Settings > Appearance, for a chat channel. {name} is that channel's name.
-#: client/components/Settings/Appearance.vue
+#: client/components/Settings/LinkPreviews.vue
 msgctxt "settings.appearance.untrustIn"
 msgid "Stop always showing in {name}"
 msgstr "Ne mutasd mindig itt: {name}"
-
-#. Checkbox in Settings > Appearance; when ticked, message timestamps use a 12-hour clock (am/pm) instead of a 24-hour clock.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.use12hClock"
-msgid "Use 12-hour timestamps"
-msgstr "12 órás időbélyegek használata"
-
-#. Heading of the section in Settings > Appearance holding readability helpers such as nickname colors and autocomplete. Keep the capitalization style of the source if possible.
-#: client/components/Settings/Appearance.vue
-msgctxt "settings.appearance.visualAids"
-msgid "Visual Aids"
-msgstr "Vizuális segédletek"
 
 #. Settings → Avatar, when no network is connected.
 #: client/components/Settings/Avatars.vue
@@ -14832,50 +14677,38 @@ msgctxt "settings.avatars.yours"
 msgid "Your avatar"
 msgstr "Az avatárod"
 
-#. Heading of the away section in Settings > General, and the visually hidden label of the away-message input beneath it; names the setting that marks you away with a message when the app is closed.
-#: client/components/Settings/General.vue
-msgctxt "settings.general.awayHeading"
-msgid "Automatic away message"
-msgstr "Automatikus távolléti üzenet"
-
-#. Placeholder of the away-message field in Settings > General; shows the message that is sent automatically while the app is not open. {appName} is the chat app's display name.
-#: client/components/Settings/General.vue
-msgctxt "settings.general.awayPlaceholder"
-msgid "Away message if {appName} is not open"
-msgstr "Távolléti üzenet, ha {appName} nincs megnyitva"
-
 #. Sentence shown in the restore-confirmation dialog in Settings > General, saying when the backup file was made. {date} is that day written out in the reader's language (e.g. 9 September 2026). A whole sentence: the dialog puts the separating space in.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupExported"
 msgid "Exported {date}."
 msgstr "Exportálva: {date}."
 
 #. Body of the confirmation dialog before restoring a settings backup in Settings > General. {parts} is a comma-joined list ('your settings, 1 network, mutes and ignore lists'), {file} the chosen backup file's name.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupFrame"
 msgid "This replaces {parts} with the contents of {file}, then reloads."
 msgstr "A(z) {file} fájl tartalma lecseréli a következőket: {parts}; utána az oldal újratöltődik."
 
 #. Heading of the settings backup section in Settings > General, which exports preferences to a file and restores them.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupHeading"
 msgid "Backup and restore"
 msgstr "Biztonsági mentés és visszaállítás"
 
 #. Intro under the Backup and restore heading in Settings > General; says what exporting does, and that Lua scripts in a restored file come back switched off, as does the Enable scripting switch.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupIntro"
 msgid "Save your settings to a file. You can restore here or on another device. Scripts in an imported file arrive switched off, and so does scripting itself."
 msgstr "Mentsd a beállításaidat egy fájlba. Visszaállíthatod itt vagy egy másik eszközön. Az importált fájl szkriptjei kikapcsolva érkeznek, és maga a szkriptkezelés is."
 
 #. Part of the restore-confirmation sentence in Settings > General: fills the list of what the file replaces for muted users and ignored users. Comma-joined by position.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupMutes"
 msgid "mutes and ignore lists"
 msgstr "némítások és mellőzési listák"
 
 #. Part of the settings-restore confirmation in Settings > General; fills the list of what a restore replaces with how many saved chat networks the file carries. The singular shows with exactly one network, the plural otherwise.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupNetworks"
 msgid "{count} network"
 msgid_plural "{count} networks"
@@ -14883,208 +14716,190 @@ msgstr[0] "{count} hálózat"
 msgstr[1] "{count} hálózat"
 
 #. Part of the restore-confirmation sentence in Settings > General: fills the list of what the file replaces for the app's own preferences. Comma-joined with the other parts by position.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupPartSettings"
 msgid "your settings"
 msgstr "a beállításaid"
 
 #. Sentence shown in the restore-confirmation dialog in Settings > General when the backup file contains saved network passwords. It is a whole sentence: the dialog puts the separating space in, so the translation needs no padding of its own.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.backupPasswords"
 msgid "The file includes network passwords."
 msgstr "A fájl tartalmazza a hálózati jelszavakat."
 
 #. Button in Settings > General; downloads the settings backup file to the device. Ellipsis is part of the copy.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.export"
 msgid "Export settings…"
 msgstr "Beállítások exportálása…"
 
 #. Error message in Settings > General shown when exporting the settings backup failed and no file was produced.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.exportFailed"
 msgid "Couldn't create the file."
 msgstr "Nem sikerült létrehozni a fájlt."
 
 #. Visually hidden but screen-reader-spoken label of the hidden file picker behind the Import settings button; it accepts a previously exported settings file.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.fileAria"
 msgid "Settings file to restore"
 msgstr "Visszaállítandó beállításfájl"
 
 #. Button in Settings > General; opens a file picker to restore a previously exported settings backup file. Ellipsis is part of the copy.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.import"
 msgid "Import settings…"
 msgstr "Beállítások importálása…"
 
 #. Confirmation button of the settings-restore dialog in Settings > General; clicking restores the file and reloads the app.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.importButton"
 msgid "Import and reload"
 msgstr "Importálás és újratöltés"
 
 #. Error notice under the import control in Settings → General when the backup file is corrupt or truncated. Starts a short sentence.
-#: client/components/Settings/General.vue:259
+#: client/components/Settings/Backup.vue:259
 msgctxt "settings.general.importDamaged"
 msgid "This file is damaged."
 msgstr "Ez a fájl sérült."
 
 #. Error message in Settings > General shown when the chosen file could not be read as a settings backup.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.importFailed"
 msgid "Couldn't read the file."
 msgstr "Nem sikerült beolvasni a fájlt."
 
 #. Error notice under the import control in Settings → General when the backup was written by a newer build of the app that this one cannot read. Starts a short sentence.
-#: client/components/Settings/General.vue:259
+#: client/components/Settings/Backup.vue:259
 msgctxt "settings.general.importNewer"
 msgid "This file was made by a newer version."
 msgstr "Ezt a fájlt egy újabb verzió készítette."
 
 #. Error notice under the import control in Settings → General when the browser lacks the DecompressionStream API the compressed backup needs. Starts a short sentence.
-#: client/components/Settings/General.vue:259
+#: client/components/Settings/Backup.vue:259
 msgctxt "settings.general.importNoDecompression"
 msgid "This browser can't read compressed files."
 msgstr "Ez a böngésző nem tud tömörített fájlokat olvasni."
 
 #. Settings → General → Backup and restore: the error shown when restoring a settings file fails because the device's storage is full; the restore was undone, so the device keeps its old settings.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.importNoRoom"
 msgid "There isn't room on this device to import that file. Nothing was changed."
 msgstr "Nincs elég hely ezen az eszközön a fájl importálásához. Semmi sem változott."
 
 #. Error notice under the import control in Settings → General when the chosen file is not a settings backup (wrong shape, unparseable). Starts a short sentence.
-#: client/components/Settings/General.vue:259
+#: client/components/Settings/Backup.vue:259
 msgctxt "settings.general.importNotSettings"
 msgid "This isn't a settings file."
 msgstr "Ez nem beállításfájl."
 
 #. Title of the confirmation dialog shown before a settings backup file is restored from Settings > General.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.importTitle"
 msgid "Import settings?"
 msgstr "Importálod a beállításokat?"
 
 #. Checkbox in Settings > General's backup section; when ticked, the exported settings file also contains the saved chat network passwords.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.includePasswords"
 msgid "Include network passwords"
 msgstr "Hálózati jelszavak belefoglalása"
 
 #. Tooltip on the include-network-passwords checkbox in Settings > General; warns that the export keeps passwords in plain text.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Backup.vue
 msgctxt "settings.general.includePasswordsHelp"
 msgid "Passwords are stored in the file unencrypted."
 msgstr "A jelszavak titkosítatlanul kerülnek a fájlba."
 
 #. Button in Settings > General; clicking shows the browser's prompt that installs this web app to the device's home screen or app list. {appName} is the chat app's display name.
-#: client/components/Settings/General.vue
+#: client/components/Settings/AppLinks.vue
 msgctxt "settings.general.installApp"
 msgid "Install {appName} as an app"
 msgstr "{appName} telepítése alkalmazásként"
 
 #. Button in Settings → General: reopens the step-by-step guide to installing the app on this device. {appName} is the app's name.
-#: client/components/Settings/General.vue
+#: client/components/Settings/AppLinks.vue
 msgctxt "settings.general.installGuide"
 msgid "How to install {appName}"
 msgstr "{appName} telepítése – útmutató"
 
 #. Switch in Settings, General, in the Windows and Linux apps: make this app the system's handler for irc:// and ircs:// links (taking them from any other IRC client). {appName} is the app's name.
-#: client/components/Settings/General.vue:31
+#: client/components/Settings/AppLinks.vue:31
 msgctxt "settings.general.ircLinks"
 msgid "Open irc:// and ircs:// links in {appName}"
 msgstr "irc:// és ircs:// linkek megnyitása ezzel: {appName}"
 
 #. Switch label in Settings → General (Android app only).
-#: client/components/Settings/General.vue
+#: client/components/Settings/StayConnected.vue
 msgctxt "settings.general.keepAlive"
 msgid "Stay connected in the background"
 msgstr "Kapcsolat fenntartása a háttérben"
 
 #. Heading in Settings → General (Android app only): keeping the connections open while the app is in the background.
-#: client/components/Settings/General.vue
+#: client/components/Settings/StayConnected.vue
 msgctxt "settings.general.keepAliveHeading"
 msgid "Background connection"
 msgstr "Háttérkapcsolat"
 
 #. Tooltip help of the 'Stay connected in the background' switch (Android app).
-#: client/components/Settings/General.vue
+#: client/components/Settings/StayConnected.vue
 msgctxt "settings.general.keepAliveHelp"
 msgid "Keeps your connections open while the app is not on screen, with a notification Android shows the whole time. Uses more battery."
 msgstr "Nyitva tartja a kapcsolataidat, amíg az alkalmazás nincs a képernyőn; közben az Android folyamatosan egy értesítést mutat. Több akkumulátort használ."
 
 #. Hint under the 'Stay connected in the background' switch when Android notifications are off for the app. {appName} is the app's name.
-#: client/components/Settings/General.vue
+#: client/components/Settings/StayConnected.vue
 msgctxt "settings.general.keepAliveNotificationsOff"
 msgid "Notifications are off for {appName} in Android's settings, so the connection notification is hidden. Android may still stop the app."
 msgstr "Az Android beállításaiban ki vannak kapcsolva az értesítések ehhez: {appName}, így a kapcsolat értesítése rejtve marad. Az Android ettől még leállíthatja az alkalmazást."
 
 #. Label of a checkbox in Settings > General. When on, the recent lines of every channel and private conversation are stored in this browser, so each window shows them at once after a reload, even before the connection is back.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.keepPrivate"
 msgid "Keep conversations on this device"
 msgstr "Beszélgetések megőrzése ezen az eszközön"
 
 #. Tooltip on the keep-conversations checkbox in Settings > General. {lines} is a number (1000 today). Make clear that turning the setting off deletes what is stored.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.keepPrivateHelp"
 msgid "Channels and private conversations are there at once after a reload: the newest {lines} lines of each, stored in this browser. Turning this off deletes them from this device."
 msgstr "A csatornák és a privát beszélgetések újratöltés után azonnal ott vannak: mindegyik legújabb {lines} sora, ebben a böngészőben tárolva. Ha kikapcsolod, törlődnek erről az eszközről."
 
 #. Heading of the Native app section in Settings > General; groups the install and link-handler options for using the chat app as an installed application.
-#: client/components/Settings/General.vue
+#: client/components/Settings/AppLinks.vue
 msgctxt "settings.general.nativeApp"
 msgid "Native app"
 msgstr "Natív alkalmazás"
 
 #. Button in Settings > General; registers this web app as the handler for web+irc:// chat links so clicking one anywhere opens it in the app. Keep the web+irc:// scheme verbatim. {appName} is the chat app's display name.
-#: client/components/Settings/General.vue
+#: client/components/Settings/AppLinks.vue
 msgctxt "settings.general.openLinks"
 msgid "Open web+irc:// links with {appName}"
 msgstr "web+irc:// linkek megnyitása ezzel: {appName}"
 
 #. Section heading in Settings > General for whether private (one-to-one) conversations are kept in this browser between visits.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.privateHeading"
 msgid "Private conversations"
 msgstr "Privát beszélgetések"
 
 #. Checkbox in Settings > General; when ticked, other people in the channel are told while you are typing a message.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.sendTyping"
 msgid "Send typing notifications"
 msgstr "Gépelésjelzés küldése"
 
 #. Tooltip on the send-typing-notifications checkbox in Settings > General; mentions the IRCv3 +typing tag in parentheses.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.sendTypingHelp"
 msgid "Lets people in the channel see when you are typing (IRCv3 +typing)."
 msgstr "Lehetővé teszi, hogy a csatornában lévők lássák, amikor gépelsz (IRCv3 +typing)."
 
 #. Heading of the typing indicator section in Settings > General.
-#: client/components/Settings/General.vue
+#: client/components/Settings/Privacy.vue
 msgctxt "settings.general.typingHeading"
 msgid "Typing notifications"
 msgstr "Gépelésjelzések"
-
-#. Checkbox in Settings > General. When ticked, images are re-drawn through a canvas before they are sent to the chat server, which strips photo metadata such as camera model and GPS location. Affects image uploads only.
-#: client/components/Settings/General.vue
-msgctxt "settings.general.uploadCanvas"
-msgid "Attempt to remove metadata from images before uploading"
-msgstr "Metaadatok eltávolításának megkísérlése a képekről feltöltés előtt"
-
-#. Tooltip on the metadata-removal upload checkbox in Settings > General; explains how the option works and that it can mis-rotate photos in browsers without canvas orientation support.
-#: client/components/Settings/General.vue
-msgctxt "settings.general.uploadCanvasHelp"
-msgid "This option renders the image into a canvas element to remove metadata from the image. This may break orientation if your browser does not support that."
-msgstr "Ez a beállítás a képet egy canvas elemre rajzolja ki, hogy eltávolítsa belőle a metaadatokat. Ez elronthatja a tájolást, ha a böngésződ nem támogatja."
-
-#. Heading of the file upload options section in Settings > General.
-#: client/components/Settings/General.vue
-msgctxt "settings.general.uploadsHeading"
-msgid "File uploads"
-msgstr "Fájlfeltöltések"
 
 #. The first option of the interface-language picker: the language the browser asks for is used. {language} is that language's name, written in itself.
 #: client/components/LanguageSelect.vue
@@ -15116,12 +14931,6 @@ msgctxt "settings.networks.connecting"
 msgid "Connecting…"
 msgstr "Kapcsolódás…"
 
-#. Button on a saved network row in the networks settings page; opens a confirmation before the saved network is removed.
-#: client/components/Settings/Networks.vue
-msgctxt "settings.networks.delete"
-msgid "Delete"
-msgstr "Törlés"
-
 #. Confirmation button of the dialog that removes a saved chat network.
 #: client/components/Settings/Networks.vue
 msgctxt "settings.networks.deleteButton"
@@ -15146,12 +14955,6 @@ msgctxt "settings.networks.disconnected"
 msgid "Disconnected"
 msgstr "Kapcsolat bontva"
 
-#. Button on a saved network row in the networks settings page; opens the form where that network's address and credentials are changed.
-#: client/components/Settings/Networks.vue
-msgctxt "settings.networks.edit"
-msgid "Edit"
-msgstr "Szerkesztés"
-
 #. Empty state of the networks settings page, shown when no chat network has been saved in this browser.
 #: client/components/Settings/Networks.vue
 msgctxt "settings.networks.empty"
@@ -15170,41 +14973,17 @@ msgctxt "settings.networks.intro"
 msgid "Manage the IRC networks saved in this browser."
 msgstr "Az ebben a böngészőben mentett IRC-hálózatok kezelése."
 
-#. Button on a saved network row in the networks settings page while that network is connected; clicking opens the network's chat view.
-#: client/components/Settings/Networks.vue
-msgctxt "settings.networks.open"
-msgid "Open"
-msgstr "Megnyitás"
-
 #. Warning line in Settings > Notifications when notification permission has been denied in the browser.
 #: client/components/Settings/Notifications.vue
 msgctxt "settings.notifications.browserBlocked"
 msgid "Notifications are blocked by your browser."
 msgstr "A böngésző letiltotta az értesítéseket."
 
-#. Heading of the section in Settings > Notifications about the browser's own notifications while the app is open.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.browserHeading"
-msgid "Browser Notifications"
-msgstr "Böngészőértesítések"
-
-#. Intro line of the browser notifications section in Settings > Notifications; the quoted phrase names the toggle in each network's edit form. Keep the curly quotes.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.browserPerNetwork"
-msgid "Browser notifications are also per network — enabled by default, toggled in each network's settings (Edit network → “Browser notifications for this network”)."
-msgstr "A böngészőértesítések is hálózatonként működnek — alapértelmezés szerint be vannak kapcsolva, és minden hálózat beállításaiban kapcsolhatók (Hálózat szerkesztése → „Böngészőértesítések ehhez a hálózathoz”)."
-
 #. Warning line in Settings > Notifications when the browser cannot show notifications at all.
 #: client/components/Settings/Notifications.vue
 msgctxt "settings.notifications.browserUnsupported"
 msgid "Notifications are not supported by your browser."
 msgstr "A böngésző nem támogatja az értesítéseket."
-
-#. Placeholder of the custom-highlights and highlight-exceptions fields in Settings > Notifications; shows the expected input format.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.commaList"
-msgid "Comma-separated, e.g.: word, some more words, anotherword"
-msgstr "Vesszővel elválasztva, például: szó, néhány további szó, másikszó"
 
 # reused-from: message.copied oper.report.copied
 #. The Copy button's label for a moment after the diagnostics report was copied to the clipboard.
@@ -15238,29 +15017,11 @@ msgctxt "settings.notifications.diagnosticsHelp"
 msgid "What this device knows about push: its permission, each network's subscription, and what the browser and the server answered. Copy it and paste it where someone can read it — nothing in it lets anyone push to this device. Subscribe now asks for this device's subscription again, on every connected network."
 msgstr "Amit ez az eszköz a pushról tud: az engedélye, az egyes hálózatok feliratkozása, és amit a böngésző és a szerver válaszolt. Másold ki, és illeszd be oda, ahol valaki elolvashatja — semmi sincs benne, amivel bárki push-értesítést küldhetne erre az eszközre. A Feliratkozás most gomb újra kéri az eszköz feliratkozását minden kapcsolódott hálózaton."
 
-#. Checkbox in Settings > Notifications; when ticked, messages mentioning you are drawn with a colored background and can notify.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.highlight"
-msgid "Highlight messages that mention you"
-msgstr "A téged említő üzenetek kiemelése"
-
 #. Label of the text field in Settings > Notifications for words that suppress highlights.
 #: client/components/Settings/Notifications.vue
 msgctxt "settings.notifications.highlightExceptions"
 msgid "Highlight exceptions"
 msgstr "Kiemelési kivételek"
-
-#. Tooltip on the highlight-exceptions field in Settings > Notifications; explains that these words suppress highlight treatment.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.highlightExceptionsHelp"
-msgid "If a message contains any of these comma-separated expressions, it will not trigger a highlight even if it contains your nickname or expressions defined in custom highlights."
-msgstr "Ha egy üzenet tartalmazza ezen vesszővel elválasztott kifejezések bármelyikét, nem vált ki kiemelést, még akkor sem, ha a beceneved vagy egyéni kiemelésben megadott kifejezés szerepel benne."
-
-#. Tooltip on the highlight checkbox in Settings > Notifications; explains the visual effect of highlights.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.highlightHelp"
-msgid "Messages that mention you or match a custom highlight get a colored background and border in the channel."
-msgstr "A téged említő vagy egyéni kiemelésnek megfelelő üzenetek színes hátteret és keretet kapnak a csatornában."
 
 #. Label of the text field in Settings > Notifications for extra words that count as mentions of you.
 #: client/components/Settings/Notifications.vue
@@ -15268,53 +15029,17 @@ msgctxt "settings.notifications.highlights"
 msgid "Custom highlights"
 msgstr "Egyéni kiemelések"
 
-#. Tooltip on the custom highlights field in Settings > Notifications; explains the field's comma-separated format.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.highlightsHelp"
-msgid "If a message contains any of these comma-separated expressions, it will trigger a highlight."
-msgstr "Ha egy üzenet tartalmazza ezen vesszővel elválasztott kifejezések bármelyikét, kiemelést vált ki."
-
 #. Warning line in Settings > Notifications, shown on an iPhone browsing the app without installing it; the parenthesized phrase is the iOS share menu's action.
 #: client/components/Settings/Notifications.vue
 msgctxt "settings.notifications.iosNotInstalled"
 msgid "On iOS, push notifications are only available after installing the app to the Home Screen (Share → Add to Home Screen)."
 msgstr "iOS-en a push-értesítések csak azután érhetők el, hogy az alkalmazást hozzáadtad a Főképernyőhöz (Megosztás → Főképernyőhöz adás)."
 
-#. Radio choice in Settings > Notifications for the server's push-identity change behaviour: show a confirmation prompt before the device re-subscribes. Em dash is part of the copy.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.keyChangeAsk"
-msgid "Wary — ask before renewing the subscription"
-msgstr "Óvatos — kérdezzen a feliratkozás megújítása előtt"
-
-#. Radio choice in Settings > Notifications for the server's push-identity change behaviour: do nothing, so push stays off for that server until renewed from its network settings. Em dash is part of the copy.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.keyChangeIgnore"
-msgid "Suspicious — leave it alone; push from that server stays off until you renew from the network settings"
-msgstr "Gyanakvó — hagyja békén; az adott szerver push-értesítései kikapcsolva maradnak, amíg meg nem újítod a hálózat beállításaiban"
-
-#. Heading-like line in Settings > Notifications introducing the three radio choices for what to do when a chat server's push identity changes; the colon leads into the choices.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.keyChangeIntro"
-msgid "When a server's push identity (its key) changes, this device's subscription for it stops working. Then:"
-msgstr "Amikor egy szerver push-azonosítója (kulcsa) megváltozik, ennek az eszköznek a feliratkozása nem működik tovább. Ilyenkor:"
-
-#. Radio choice in Settings > Notifications for the server's push-identity change behaviour: re-subscribe immediately and silently. Em dash is part of the copy.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.keyChangeTrust"
-msgid "Naive — renew it on the spot, without asking"
-msgstr "Naiv — azonnal megújítja, kérdés nélkül"
-
 #. Warning line in Settings > Notifications when the page is not served over a secure connection, which browsers require for notifications.
 #: client/components/Settings/Notifications.vue
 msgctxt "settings.notifications.noHttps"
 msgid "Notifications are only supported over HTTPS connections."
 msgstr "Az értesítések csak HTTPS-kapcsolaton működnek."
-
-#. Checkbox in Settings > Notifications; when ticked, every chat message notifies, not only mentions and highlights.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.notifyAll"
-msgid "Enable notification for all messages"
-msgstr "Értesítés minden üzenetről"
 
 #. Button in Settings > Notifications beside the notification-sound checkbox; clicking plays the notification sound once as a preview.
 #: client/components/Settings/Notifications.vue
@@ -15340,18 +15065,6 @@ msgctxt "settings.notifications.pushDeniedAndroid"
 msgid "Notifications are turned off for this app. Allow them in Android's settings for the app, then try again."
 msgstr "Az értesítések ki vannak kapcsolva ennél az alkalmazásnál. Engedélyezd őket az alkalmazás Android-beállításaiban, majd próbáld újra."
 
-#. Heading of the push notification section in Settings > Notifications; push wakes the app on new messages while it is closed.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.pushHeading"
-msgid "Push Notifications"
-msgstr "Push-értesítések"
-
-#. Intro line of the push section in Settings > Notifications; explains that push is enabled per chat network from that network's edit form (the quoted phrase names that setting) and that each server decides whether to support it. Keep the curly quotes and the arrow.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.pushPerNetwork"
-msgid "Push is set up per network — turn it on or off in each network's settings (Edit network → “Push notifications for this network”), where the enrollment status is also shown. The browser delivers the notifications; each push-capable server decides whether to wake this app."
-msgstr "A push hálózatonként állítható be — kapcsold be vagy ki az egyes hálózatok beállításaiban (Hálózat szerkesztése → „Push-értesítések ehhez a hálózathoz”), ahol a feliratkozás állapota is látszik. Az értesítéseket a böngésző kézbesíti; minden push-képes szerver maga dönti el, hogy felébreszti-e az alkalmazást."
-
 # reused-from: oper.investigate.card.refresh oper.me.refresh
 #. Button in the push diagnostics fold: builds the diagnostics report again.
 #: client/components/Settings/Notifications.vue:130
@@ -15364,12 +15077,6 @@ msgstr "Frissítés"
 msgctxt "settings.notifications.serverUnsupported"
 msgid "Push notifications need a connected server that supports the draft/webpush capability and you to be logged in to an account."
 msgstr "A push-értesítésekhez olyan csatlakoztatott szerver kell, amely támogatja a draft/webpush képességet, és be kell jelentkezned egy fiókba."
-
-#. Checkbox in Settings > Notifications; when ticked, a sound plays alongside a notification.
-#: client/components/Settings/Notifications.vue
-msgctxt "settings.notifications.sound"
-msgid "Enable notification sound"
-msgstr "Értesítési hang engedélyezése"
 
 #. Warning line in Settings > Notifications shown after a chat server changed its push identity; tells the reader to re-subscribe from that network's edit form, whose control is named in the quoted phrase.
 #: client/components/Settings/Notifications.vue
@@ -15851,31 +15558,11 @@ msgctxt "settings.tabs.aria"
 msgid "Settings tabs"
 msgstr "Beállítások lapjai"
 
-#. Settings tab holding your own avatar and the choice of whose avatars load.
-#: client/js/hooks/use-settings-tabs.ts
-msgctxt "settings.tabs.avatar"
-msgid "Avatar"
-msgstr "Avatár"
-
-#. Label of the Settings modal's General tab (tab strip); switching tabs navigates to the General settings pane.
-#: client/js/hooks/use-settings-tabs.ts
-#: client/components/Settings/SettingTabItem.vue
-msgctxt "settings.tabs.general"
-msgid "General"
-msgstr "Általános"
-
 #. Name of the Translation tab in the Settings tab strip while translation is switched off: the tab then holds only the interface-language picker (and the switch that turns translation on). As short as the other tab labels.
 #: client/js/hooks/use-settings-tabs.ts
 msgctxt "settings.tabs.language"
 msgid "Language"
 msgstr "Nyelv"
-
-#. Label of the Settings modal's Networks tab (tab strip); switching tabs navigates to the Networks settings pane.
-#: client/js/hooks/use-settings-tabs.ts
-#: client/components/Settings/SettingTabItem.vue
-msgctxt "settings.tabs.networks"
-msgid "Networks"
-msgstr "Hálózatok"
 
 #. Label of the Settings modal's Notifications tab (tab strip); switching tabs navigates to the Notifications settings pane.
 #: client/js/hooks/use-settings-tabs.ts
@@ -15883,18 +15570,6 @@ msgstr "Hálózatok"
 msgctxt "settings.tabs.notifications"
 msgid "Notifications"
 msgstr "Értesítések"
-
-#. Label of the Settings modal's Scripts tab (tab strip); opens the pane where the user turns Lua scripting on and manages their Lua scripts.
-#: client/js/hooks/use-settings-tabs.ts
-msgctxt "settings.tabs.scripts"
-msgid "Scripts"
-msgstr "Szkriptek"
-
-#. Name of the Translation tab in the Settings tab strip: on-device translation of messages.
-#: client/js/hooks/use-settings-tabs.ts
-msgctxt "settings.tabs.translation"
-msgid "Translation"
-msgstr "Fordítás"
 
 #. Tooltip of the developer badge next to the sidebar logo, shown only in development builds; {app} is the app's display name.
 #: client/components/Sidebar.vue:8
@@ -16784,12 +16459,6 @@ msgctxt "translate.flip.translatedFrom"
 msgid "Translated from {language}. Show the original"
 msgstr "Fordítva {language} nyelvből. Az eredeti megjelenítése"
 
-#. Choice for how formally a translation addresses people: keep whatever the original message did.
-#: client/components/Settings/Translation.vue
-msgctxt "translate.formality.auto"
-msgid "As the original does"
-msgstr "Ahogy az eredeti"
-
 #. The same choice as translate.formality.auto, shortened for the narrow segmented control on a phone: keep whatever the original message did.
 #: client/components/TranslationSheet.vue
 msgctxt "translate.formality.autoShort"
@@ -17403,12 +17072,6 @@ msgstr "Célnyelv"
 msgctxt "translate.settings.intoSame"
 msgid "Same as the interface ({language})"
 msgstr "A felülettel azonos ({language})"
-
-#. Introduction at the top of Settings → Language while translation is on.
-#: client/components/Settings/Translation.vue
-msgctxt "translate.settings.intro"
-msgid "Messages in other languages are translated on this device, in every conversation; nothing is sent to a translation service."
-msgstr "A más nyelvű üzeneteket ez az eszköz fordítja le, minden beszélgetésben; semmi sem kerül fordítószolgáltatáshoz."
 
 #. One option of the language model picker in Settings → Translation. {name} is the model's product name, {size} its download size.
 #: client/components/Settings/Translation.vue
@@ -18062,18 +17725,6 @@ msgctxt "upload.noteAnimated"
 msgid "Animated — sent as it is, so the animation is kept"
 msgstr "Animált — változatlanul elküldve, így az animáció megmarad"
 
-#. Note under a file in the upload confirmation dialog when it will be sent unchanged, with its metadata. Starts the note.
-#: client/components/UploadPreview.vue
-msgctxt "upload.noteOff"
-msgid "Sent as it is, metadata included"
-msgstr "Változatlanul elküldve, a metaadatokkal együtt"
-
-#. Note under a file in the upload confirmation dialog when the remove-metadata setting is on and the image will be re-drawn to strip its EXIF metadata. Capitalized; starts the note.
-#: client/components/UploadPreview.vue
-msgctxt "upload.noteStrip"
-msgid "Metadata (EXIF) will be removed before upload"
-msgstr "A metaadatok (EXIF) feltöltés előtt eltávolításra kerülnek"
-
 #. Note under a file in the upload confirmation dialog when the app cannot re-process it and it will be sent unchanged. Starts the note.
 #: client/components/UploadPreview.vue
 msgctxt "upload.noteUnsupported"
@@ -18653,12 +18304,6 @@ msgstr "A v{version} kiadási jegyzetei"
 msgctxt "windows.networkEdit.back"
 msgid "← Networks"
 msgstr "← Hálózatok"
-
-#. aria-label of the ✕ button at the top right of the settings window; clicking closes the settings and returns to the chat.
-#: client/components/Windows/Settings.vue
-msgctxt "windows.settings.close"
-msgid "Close settings"
-msgstr "Beállítások bezárása"
 
 #. Button in the footer of the settings window, and of the Help, release notes and Lua script editor windows that share its frame; clicking closes the window.
 #: client/components/Windows/Settings.vue

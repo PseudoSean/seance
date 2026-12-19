@@ -110,7 +110,6 @@ function fakeHost(config: BrandingUploads | undefined): FakeHost {
 		decide: (files) => Promise.resolve(files),
 		uploads: () => host.config,
 		isConnected: () => host.connected,
-		renderCanvas: () => false,
 		showError: (message) => host.errors.push(message),
 		insertUrl: (url) => host.urls.push(url),
 		confirm(files) {
@@ -217,6 +216,16 @@ function deferred<T>(): {promise: Promise<T>; resolve: (value: T) => void} {
 }
 
 describe("upload", function () {
+	/** Photos are always redrawn to drop their metadata; Node has no canvas,
+	 * so the redraw hands the file back as it is and is counted here. */
+	let renderImage: sinon.SinonStub;
+
+	beforeEach(function () {
+		renderImage = sinon
+			.stub(Uploader.prototype, "renderImage")
+			.callsFake((file: File) => Promise.resolve(file));
+	});
+
 	afterEach(function () {
 		sinon.restore();
 	});
@@ -453,6 +462,31 @@ describe("upload", function () {
 				`File sound.ogg is not a type this uploader accepts (${BOXLABS.accept?.join(", ")})`
 			);
 			expect(fetchStub.called).to.be.false;
+		});
+
+		it("leaves a paste alone while no conversation is open to take it", async function () {
+			stubFetch(jsonResponse({results: [{success: true, filePath: "/img/img_1.png"}]}));
+			const host = fakeHost(BOXLABS);
+			let open = false;
+			host.accepting = () => open;
+			const uploader = new Uploader(host);
+			let prevented = 0;
+			const paste = () =>
+				({
+					clipboardData: {items: [{kind: "file", getAsFile: () => imageFile()}]},
+					preventDefault: () => prevented++,
+				} as unknown as ClipboardEvent);
+
+			// Settings open over the chat: the paste is the field's, not an upload.
+			uploader.paste(paste());
+			expect(prevented).to.equal(0);
+			expect(host.confirmed).to.deep.equal([]);
+
+			open = true;
+			uploader.paste(paste());
+			expect(prevented).to.equal(1);
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(host.confirmed.length).to.equal(1);
 		});
 
 		it("uploads a pasted image end to end", async function () {
@@ -1143,35 +1177,39 @@ describe("upload", function () {
 		]);
 
 		it("strips a still image when the setting is on", async function () {
-			expect(await metadataPlan(imageFile("p.jpg", "image/jpeg"), true)).to.equal("strip");
+			expect(await metadataPlan(imageFile("p.jpg", "image/jpeg"))).to.equal("strip");
 			expect(
-				await metadataPlan(new File([stillWebp], "s.webp", {type: "image/webp"}), true)
+				await metadataPlan(new File([stillWebp], "s.webp", {type: "image/webp"}))
 			).to.equal("strip");
 		});
 
 		it("keeps animated files, GIF and SVG whole", async function () {
 			expect(
-				await metadataPlan(new File([animatedWebp], "a.webp", {type: "image/webp"}), true)
+				await metadataPlan(new File([animatedWebp], "a.webp", {type: "image/webp"}))
 			).to.equal("animated");
-			expect(await metadataPlan(imageFile("a.gif", "image/gif"), true)).to.equal(
-				"unsupported"
-			);
-			expect(await metadataPlan(imageFile("a.svg", "image/svg+xml"), true)).to.equal(
-				"unsupported"
-			);
+			expect(await metadataPlan(imageFile("a.gif", "image/gif"))).to.equal("unsupported");
+			expect(await metadataPlan(imageFile("a.svg", "image/svg+xml"))).to.equal("unsupported");
 		});
 
-		it("is off for non-images and when the setting is off", async function () {
-			expect(await metadataPlan(textFile(), true)).to.equal("not-image");
-			expect(await metadataPlan(imageFile("p.jpg", "image/jpeg"), false)).to.equal("off");
+		it("leaves non-images alone", async function () {
+			expect(await metadataPlan(textFile())).to.equal("not-image");
 		});
 
-		it("sends an animated WebP untouched even with the setting on", async function () {
+		it("always redraws a still photo, with no setting to turn it off", async function () {
+			stubFetch(jsonResponse({url: "https://cdn.example.test/photo"}));
+			const host = fakeHost({endpoint: ENDPOINT});
+
+			await new Uploader(host).triggerUpload([imageFile("p.jpg", "image/jpeg")]);
+
+			expect(host.errors).to.deep.equal([]);
+			expect(renderImage.calledOnce).to.be.true;
+		});
+
+		it("sends an animated WebP untouched", async function () {
 			// There is no canvas under Node: had the file been re-encoded this
 			// would have failed instead of reaching the endpoint.
 			const fetchStub = stubFetch(jsonResponse({url: "https://cdn.example.test/anim"}));
 			const host = fakeHost({endpoint: ENDPOINT});
-			host.renderCanvas = () => true;
 
 			await new Uploader(host).triggerUpload([
 				new File([animatedWebp], "a.webp", {type: "image/webp"}),
@@ -1185,6 +1223,7 @@ describe("upload", function () {
 			) as File;
 			expect(sent.size).to.equal(animatedWebp.length);
 			expect(sent.type).to.equal("image/webp");
+			expect(renderImage.called).to.be.false;
 		});
 	});
 

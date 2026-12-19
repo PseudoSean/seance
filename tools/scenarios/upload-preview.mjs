@@ -181,6 +181,7 @@ const ITEMS = `Array.from(document.querySelectorAll("#upload-preview .upload-pre
 	name: li.querySelector(".upload-preview-name").textContent.trim(),
 	details: li.querySelector(".upload-preview-details").textContent.trim(),
 	note: li.querySelector(".upload-preview-note")?.textContent.trim() ?? "",
+	plan: li.dataset.plan ?? "",
 	badge: li.querySelector(".upload-preview-badge")?.textContent.trim() ?? "",
 	decoded: (() => { const img = li.querySelector("img"); return img ? img.complete && img.naturalWidth > 0 : null; })(),
 }))`;
@@ -228,7 +229,7 @@ export default async function run(page) {
 	await page.waitFor(`(${ITEMS}).length === 3 && (${ITEMS}).every((i) => i.decoded === true)`, {
 		label: "all three images decoded in the dialog",
 	});
-	await page.waitFor(`(${ITEMS}).every((i) => i.note !== "")`, {label: "metadata notes shown"});
+	await page.waitFor(`(${ITEMS}).every((i) => i.plan !== "")`, {label: "metadata plans known"});
 
 	const items = await page.evaluate(ITEMS);
 	console.log("dialog items", JSON.stringify(items, null, 1));
@@ -237,10 +238,12 @@ export default async function run(page) {
 		"animated WebP is labelled as kept whole",
 		/^Animated/.test(byName["anim.webp"]?.note)
 	);
-	page.check("JPEG is labelled as metadata-stripped", /removed/.test(byName["photo.jpg"]?.note));
+	page.check("JPEG will be stripped", byName["photo.jpg"]?.plan === "strip");
+	page.check("still WebP will be stripped", byName["still.webp"]?.plan === "strip");
 	page.check(
-		"still WebP is labelled as metadata-stripped",
-		/removed/.test(byName["still.webp"]?.note)
+		"no switch to keep location and camera details",
+		(await page.evaluate(`!document.querySelector("#upload-preview input[type=checkbox]")`)) ===
+			true
 	);
 	page.check("dimensions are shown", /16×16/.test(byName["anim.webp"]?.details));
 	page.check(

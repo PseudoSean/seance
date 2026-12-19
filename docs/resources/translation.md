@@ -77,7 +77,7 @@ download consents. Switching back on needs no reload: the first thing that
 needs the service makes a fresh one, and the conversation on screen is read
 from what is in view (`reader.ts` `resumeReading`, § Reading everywhere).
 
-Settings → Translation (`Settings/Translation.vue`) keeps the interface
+Settings → Language (`Settings/Translation.vue`) keeps the interface
 language picker whatever the switch and the deploy say: it is a production
 build's only language picker, labelled "Interface language" either way. Off
 (either way), the tab and its heading read "Language"; the switch itself is
@@ -250,7 +250,7 @@ no engine). Every other translation scenario switches translation on first
   that can run neither keeps the catalog's default. A user who never picked
   and a deploy that named no model of its own follow the device, and the resolution is redone when the probe lands
   (`service.ts` `capabilities`, `llmChoice(catalog, setting, capability)`).
-  Settings → Translation's
+  Settings → Language's
   "GPU model" select writes `translateLlmModel` (carried by the settings
   backup like any setting); the model manager lists both rows, whichever is
   selected, and marks the selected one "In use". The setting stays `""`
@@ -371,8 +371,8 @@ no engine). Every other translation scenario switches translation on first
   `seance-mt/opus-mt-<pair>-chat1/` (`AFTERNET_MT_REPOS`, `DEFAULT_OPUS_CHAT_PAIRS`). A
   retrained model gets a repo of its own; the ones it replaced are listed in
   `RETIRED_SEQ2SEQ`, so a pair the user removed stays removed under the new
-  model (consent.ts `carryRemovals`) and the old files are deleted from the
-  cache when the worker is configured (`retiredRepos`, `dropRepos`). transformers.js reads
+  model (consent.ts `carryRemovals`); the old files go with every other
+  file no model reads (§ Files no model reads). transformers.js reads
   one host for the whole library, so the worker loads its seq2seq models
   one at a time, each with its own (`seq2seq.real.ts`, `remoteFor`). Two stay loaded, least recently used evicted.
   Several times faster with WASM threads, which need the cross-origin
@@ -510,7 +510,7 @@ on or a switch turned off removes steps; nothing adds one.
 4. **The language model on the GPU.** Skipped where the device lost its GPU
    under a translation before: `ServiceDeps.gpuMemory` keeps that in
    `thelounge.state.translateGpuLost`, the probe then reads `GPU_LOST` and
-   the tier `cpu`, and Settings → Translation lists the reason with "Try the
+   the tier `cpu`, and Settings → Language lists the reason with "Try the
    GPU again" (`retryGpu`).
 5. **NLLB-200**, only once switched on, placed by the measurement (NLLB
    first, tied, or after the language model).
@@ -624,7 +624,7 @@ and marker form are chosen with the answer known.
   fallback never pops a second dialog for NLLB or an OPUS pair. With none,
   the request fails with `needsDownloadError(ref)` -- a code and the model
   as JSON, which `helpers/translateErrors.ts` words as "Needs <model>, a
-  <size> download: get it in Settings → Translation." (the line's reason, in
+  <size> download: get it in Settings → Language." (the line's reason, in
   full in its tooltip). The reading queue gets it as a rejected route
   (`reader.ts`, through `enqueueAt`'s rejection path) or, should
   `translate()` report it, through `fail()`, which counts it toward no
@@ -756,7 +756,7 @@ localStorage.setItem("thelounge.state.gpuTestLimitMiB", "128");
 location.reload();
 ```
 
--- and Settings → Translation says "Limited to 128 MiB for testing …" under
+-- and Settings → Language says "Limited to 128 MiB for testing …" under
 the device line. To clear it, delete the model in Settings first (Delete
 there removes both builds either way), then
 `localStorage.removeItem("thelounge.state.gpuTestLimitMiB")` and reload. A
@@ -788,7 +788,7 @@ library's chunk. **Its test switch** is
 `localStorage["thelounge.state.gpuPrefillChunk"]`, a whole number of tokens
 for phone and computer alike, `0` for the library's own
 (`translate/gpuPrefillChunk.ts`); it is read with the probe, so a reload
-applies it, Settings → Translation says "Prompts go to the GPU 32 tokens at
+applies it, Settings → Language says "Prompts go to the GPU 32 tokens at
 a time (test switch …)" while it is set, and the backup never carries it.
 **Both switches as URL parameters**, for a phone without a console:
 `?gpuPrefillChunk=32` and `?gpuTestLimitMiB=128` are stored under their keys
@@ -902,7 +902,7 @@ Design `docs/projects/translation-devices.md`; measurements
 `tools/translate-eval/results/2026-10-29-cpu-llm.md`. Every model has up to
 two **copies**, one per device, in the catalog (`models.ts` `ModelRef.copies`:
 `gpu?` and `cpu?`, each a `DeviceCopy` with its download size, source, dtype
-and, for a GPU copy, what it binds). Settings → Translation has one block per
+and, for a GPU copy, what it binds). Settings → Language has one block per
 model with a switch, **Run on** (Auto / GPU / CPU, default Auto: the settings
 `translateLlmDevice`, `translateOpusDevice`, `translateNllbDevice`; a restored
 backup's unknown value reads as Auto, `normalizeDeviceChoice`) and a line per
@@ -1720,7 +1720,7 @@ writes in with no model for it.
 
 The language the user reads in is **one language everywhere**
 (`reader.ts` `readingLanguage`): the interface's. One setting, `locale`,
-chosen in Settings → Translation (it stays there when a deploy turns
+chosen in Settings → Language (it stays there when a deploy turns
 translation off), is both the language the app is written in and the one
 messages are translated into; the old `translateTo` reading override is
 gone (`settings.ts` `migrateReadingToLocale` moved a pinned one into
@@ -2577,7 +2577,7 @@ licences (the model cards, 2026-10-28): Qwen3 1.7B and 4B Apache-2.0,
 Helsinki-NLP's OPUS-MT pairs Apache-2.0 (the weights CC-BY-4.0 upstream),
 and **NLLB-200 (distilled 600M) CC-BY-NC-4.0** -- non-commercial.
 
-So NLLB-200 is **opt-in**: Settings → Translation's "Use NLLB-200 for
+So NLLB-200 is **opt-in**: Settings → Language's "Use NLLB-200 for
 languages the other models do not cover" (`translateNllb`, under the CPU
 models' switch, with a line naming the licence) is off by default, for new
 users and existing ones alike -- a stored settings object that never chose
@@ -2588,7 +2588,7 @@ the OPUS-MT pairs come before NLLB in every shipped row anyway
 (`test/translate/routes.ts`), the GPU model serves the rest where it runs,
 and a pair only NLLB could serve here -- a language without an OPUS pair on
 a device without the GPU model -- is unavailable with the reason "This needs
-NLLB-200, which is switched off in Settings → Translation." The NLLB
+NLLB-200, which is switched off in Settings → Language." The NLLB
 family keeps its Run on open, and its copies can still be downloaded ahead
 of use.
 `translationBlock` counts the CPU models with NLLB on, so the opt-in never
@@ -2604,7 +2604,49 @@ makes translation as a whole unavailable. A deploy can still point
 python3 -c 'import http.server as h, mimetypes as m, functools; m.add_type("text/javascript", ".mjs"); m.add_type("application/wasm", ".wasm"); h.test(functools.partial(h.SimpleHTTPRequestHandler, directory="public"), h.ThreadingHTTPServer, port=8021)'
 ```
 
-**CPU models and ONNX Runtime.** The seq2seq engine loads the `q8` weights with `session_options: {graphOptimizationLevel: "basic"}` (`engines/seq2seq.real.ts`). ONNX Runtime's default level is _extended_, and one of its transforms rejects the QDQ graphs these models ship: `Can't create a session. ERROR_CODE: 1 … qdq_actions.cc:137 TransposeDQWeightsForMatMulNBits Missing required scale: model.shared.weight_merged_0_scale`. Every CPU model then fails to load, which the composer shows as "couldn't translate, send as written?" and the reading line as "couldn't translate" — the whole tier looks broken. `basic` stops short of that transform and the same weights load and run, so do not raise the level to fix a slow load. This is the other half of the serving note above: a wrong `.mjs` type and a wrong optimizer level both end as "no CPU model would load", and only the reason on the model row (Settings → Translation) or beside the failure tells them apart. Browser check, opt-in because it downloads real weights: `SEANCE_REAL_MODELS=1 node tools/browser-drive.mjs tools/scenarios/translate-cpu-real.mjs`.
+**CPU models and ONNX Runtime.** The seq2seq engine loads the `q8` weights with `session_options: {graphOptimizationLevel: "basic"}` (`engines/seq2seq.real.ts`). ONNX Runtime's default level is _extended_, and one of its transforms rejects the QDQ graphs these models ship: `Can't create a session. ERROR_CODE: 1 … qdq_actions.cc:137 TransposeDQWeightsForMatMulNBits Missing required scale: model.shared.weight_merged_0_scale`. Every CPU model then fails to load, which the composer shows as "couldn't translate, send as written?" and the reading line as "couldn't translate" — the whole tier looks broken. `basic` stops short of that transform and the same weights load and run, so do not raise the level to fix a slow load. This is the other half of the serving note above: a wrong `.mjs` type and a wrong optimizer level both end as "no CPU model would load", and only the reason on the model row (Settings → Language) or beside the failure tells them apart. Browser check, opt-in because it downloads real weights: `SEANCE_REAL_MODELS=1 node tools/browser-drive.mjs tools/scenarios/translate-cpu-real.mjs`.
+
+**Files no model reads.** Settings lists and deletes only the catalog's
+models, so a file an earlier build downloaded for something this one no
+longer ships (a replaced OPUS-MT pair, the split library under an older
+hash, an older WebLLM release's library, weights at a revision no build
+reads) was kept for good and counted nowhere: a phone that took every test
+build held gigabytes of them. The worker sweeps them once, on its first
+`configure` (`engines/leftovers.ts`): every URL in `webllm/model`,
+`webllm/config`, `webllm/wasm` and `transformers-cache` that no model of the
+catalog claims is deleted. A seq2seq copy claims its repo (`/<source>/` in
+the URL, the rule `seq2seqCache.ts` looks it up by); the language model
+claims every build of every choice, its directory as WebLLM resolves it
+(`splitManifest.ts` `modelBaseUrl`) and its library, so a build this device
+does not run is still Settings' to remove. A choice that cannot be resolved
+(an unknown WebLLM id) leaves the WebLLM caches untouched. The CPU copy of
+the language model (wllama's OPFS cache, one pinned file) is not swept.
+Cache Storage is the origin's, not the page's, and the release, develop
+and every PR preview share one Pages origin: so each build writes what it
+claims to a ledger (`seance/model-claims`, one entry a root, with when it
+last started), and a file any build seen in the last 30 days claims is kept
+(`claimsOnOrigin`). A build from before the ledger writes none, so its files
+can go while a newer build runs beside it. The worker's answer to what is downloaded waits for the sweep (`worker.ts`
+`tidied`), for 10 seconds at most: the page ends a worker it needs no more
+on the next tick, and would end the sweep with it. Tests: `test/translate/leftovers.ts`.
+
+**Models the system translator covers.** Where Apple's pack for a pair is
+installed the router takes it ahead of the pair's OPUS-MT model, whose files
+then serve no route. 30 seconds after the translation service is made
+(`COVERED_SWEEP_MS`, once a page load), `service.ts` `removeCovered`
+deletes every downloaded OPUS-MT copy whose pairs are all covered: a repo that
+serves both directions stays until both packs are there. A pack that is only
+downloadable covers nothing, and nothing goes while the system translator is
+off or the language model is preferred. The packs are asked about afresh
+(`AppleTranslator.forget`), and all of it again once the copy is free to
+delete (`remove`'s `still`). A copy Settings downloaded on this page load
+stays, and so does one a route names for any other pair (a deploy's
+`translation.routes`). The look starts the worker, so the
+sweep above runs on a device where the system translator takes every line. It
+counts as a Remove in Settings (`translateRemoved`): should the pack go, or
+the system translator fail for a session, the pair asks before it downloads
+again instead of fetching quietly what the next page load would delete.
+NLLB-200 and the language models are never deleted this way. Tests: `test/translate/service.ts`.
 
 WebLLM caches under its own Cache Storage keys (`webllm/model` -- where the
 worker also seeds the small-buffer build's rewritten manifest --
@@ -2613,7 +2655,7 @@ worker also seeds the small-buffer build's rewritten manifest --
 same-origin mirror under `models/` — and its `activate` cache sweep
 (`isModelCache`) explicitly skips these names, so a shell update cannot
 evict a model. The ONNX Runtime wasm files ship in
-`js/ort/`. Settings → Translation lists every catalog model with its size
+`js/ort/`. Settings → Language lists every catalog model with its size
 and cached state, downloads with progress and deletes.
 
 ## Testing prompts offline

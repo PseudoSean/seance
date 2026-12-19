@@ -67,8 +67,6 @@ export interface UploadHost {
 	/** The current network's upload host, when it advertises one (takes precedence). */
 	filehost?(): FilehostSource | undefined;
 	isConnected(): boolean;
-	/** Re-encode images through a canvas before upload (strips EXIF). */
-	renderCanvas(): boolean;
 	showError(message: string): void;
 	insertUrl(url: string): void;
 	/**
@@ -78,6 +76,13 @@ export interface UploadHost {
 	confirm(files: File[]): Promise<File[]>;
 	/** Progress of the upload in flight; `null` once the queue is empty. */
 	progress(state: UploadProgress | null): void;
+	/**
+	 * Whether a conversation is open to take a dropped or pasted file. The
+	 * chat stays mounted under Settings and the other dialogs (router.ts
+	 * chatUnderlay), and a file dropped or pasted there is not for it.
+	 * Absent means always.
+	 */
+	accepting?(): boolean;
 }
 
 /** The dialog's request on the event bus: `upload:confirm`. */
@@ -704,14 +709,15 @@ export async function uploadFilehost(
 }
 
 /**
- * What the "remove metadata" setting will do to `file`: `strip` (redrawn
- * through a canvas), `off` (setting off), `animated` (an animated WebP, APNG
- * or AVIF: the canvas would keep one frame, so it goes up whole),
- * `unsupported` (GIF and SVG, likewise sent as they are) or `not-image`.
+ * What happens to `file`'s metadata on upload: `strip` (redrawn through a
+ * canvas, which drops location and camera details; always, with no setting),
+ * `animated` (an animated WebP, APNG or AVIF: the canvas would keep one
+ * frame, so it goes up whole), `unsupported` (GIF and SVG, likewise sent as
+ * they are) or `not-image`.
  */
-export type MetadataPlan = "strip" | "off" | "animated" | "unsupported" | "not-image";
+export type MetadataPlan = "strip" | "animated" | "unsupported" | "not-image";
 
-export async function metadataPlan(file: File, stripSetting: boolean): Promise<MetadataPlan> {
+export async function metadataPlan(file: File): Promise<MetadataPlan> {
 	const type = file.type.toLowerCase();
 
 	if (!type.startsWith("image/")) {
@@ -726,7 +732,7 @@ export async function metadataPlan(file: File, stripSetting: boolean): Promise<M
 		return "animated";
 	}
 
-	return stripSetting ? "strip" : "off";
+	return "strip";
 }
 
 /** Extensions a canvas-encoded blob's type can come back as, first is canonical. */
@@ -821,7 +827,7 @@ export function storeUploadHost(
 			};
 		},
 		isConnected: () => store.state.isConnected,
-		renderCanvas: () => store.state.settings.uploadCanvas,
+		accepting: () => store.state.activeChannel !== undefined,
 		showError: (message) => store.commit("currentUserVisibleError", message),
 		insertUrl: insertUploadUrl,
 		confirm: (files) =>
@@ -911,6 +917,10 @@ export class Uploader {
 	}
 
 	dragEnter(event: DragEvent) {
+		if (this.host?.accepting?.() === false) {
+			return;
+		}
+
 		// relatedTarget is the target where we entered the drag from
 		// when dragging from another window, the target is null, otherwise its a DOM element
 		if (!event.relatedTarget && event.dataTransfer?.types.includes("Files")) {
@@ -940,6 +950,10 @@ export class Uploader {
 		event.preventDefault();
 		this.overlay?.classList.remove("is-dragover");
 
+		if (this.host?.accepting?.() === false) {
+			return;
+		}
+
 		let files: (File | null)[];
 
 		if (event.dataTransfer.items) {
@@ -954,6 +968,10 @@ export class Uploader {
 	}
 
 	paste(event: ClipboardEvent) {
+		if (this.host?.accepting?.() === false) {
+			return;
+		}
+
 		const items = event.clipboardData?.items;
 		const files: (File | null)[] = [];
 
@@ -1097,7 +1115,7 @@ export class Uploader {
 		try {
 			report("preparing", 0, 0);
 
-			if ((await metadataPlan(file, host.renderCanvas())) === "strip") {
+			if ((await metadataPlan(file)) === "strip") {
 				file = await this.renderImage(file);
 			}
 

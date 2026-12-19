@@ -1,7 +1,7 @@
-// Settings → Scripts, no IRC needed: the tab holds the Aliases row, the
+// Settings → Tools, no IRC needed: the tab holds the Aliases row, the
 // Enable Lua switch and the library, greyed out and inert while the switch
 // is off; a script opens in the editor at
-// /settings/scripts/<id>, an overlay one layer above the settings modal and
+// /settings/tools/<id>, an overlay one layer above the settings modal and
 // wider than it, closed by Done, ✕ or Escape back to the list (Escape
 // closes the editor alone, not the settings under it); its code is a
 // CodeMirror editor highlighting Lua in the theme's code colours. There is no
@@ -75,20 +75,20 @@ export default async function run(page) {
 	page.check("no scripting icon in the footer", (await page.count("#footer .scripts")) === 0);
 	page.check("fengari not loaded while disabled", (await page.evaluate(FENGARI_RESOURCES)) === 0);
 
-	// The tab is there with scripting off: the switch, and the library under
-	// it greyed out and inert. (By URL: on the phone layout the sidebar, and
+	// The tab is there with scripting off: the switch, and with no scripts
+	// yet nothing under it. (By URL: on the phone layout the sidebar, and
 	// its cog, start closed.)
 	await page.evaluate(`location.hash = "#/settings"`);
-	await page.waitFor(`!!document.querySelector(".settings-menu button.scripts")`, {
+	await page.waitFor(`!!document.querySelector(".settings-menu button.tools")`, {
 		label: "Scripts tab",
 	});
-	await page.click(".settings-menu button.scripts");
+	await page.click(".settings-menu button.tools");
 	await page.waitFor(`!!document.querySelector('input[name="enableScripting"]')`, {
 		label: "Scripts tab open",
 	});
 	page.check(
-		"the URL is /settings/scripts",
-		(await page.evaluate("location.hash")) === "#/settings/scripts"
+		"the URL is /settings/tools",
+		(await page.evaluate("location.hash")) === "#/settings/tools"
 	);
 	page.check(
 		"Enable Lua starts off",
@@ -96,27 +96,28 @@ export default async function run(page) {
 			false
 	);
 	page.check(
-		"the library is inert while off",
+		"with no scripts yet, nothing waits under the switch while off",
 		(await page.evaluate(
-			`document.querySelector(".scripts-library")?.inert === true &&
-			document.querySelector(".scripts-actions .btn")?.closest("[inert]") !== null`
+			`!document.querySelector(".scripts-library") && !document.querySelector(".scripts-actions")`
 		)) === true
 	);
 	await page.screenshot("scripts-off");
 
-	await page.click(".settings-menu button.general");
-	await page.waitFor(`!!document.querySelector(".settings-backup")`, {label: "General open"});
+	await page.click(".settings-menu button.privacy");
+	await page.waitFor(`!!document.querySelector('#settings input[name="avatarLoad"]')`, {
+		label: "Privacy open",
+	});
 	page.check(
-		"General has no scripting switch",
+		"Privacy has no scripting switch",
 		(await page.count('input[name="enableScripting"]')) === 0
 	);
-	await page.click(".settings-menu button.scripts");
+	await page.click(".settings-menu button.tools");
 	await page.waitFor(`!!document.querySelector('input[name="enableScripting"]')`, {
 		label: "Scripts tab again",
 	});
 
 	await page.click('input[name="enableScripting"]');
-	await page.waitFor(`document.querySelector(".scripts-library")?.inert === false`, {
+	await page.waitFor(`!!document.querySelector(".scripts-library")`, {
 		label: "library live",
 	});
 	page.check(
@@ -133,18 +134,18 @@ export default async function run(page) {
 	await page.screenshot("scripts-empty");
 
 	// An example opens straight in the editor and loads the parser.
-	await page.click(".scripts-examples .btn", 0);
+	await page.click(".scripts-example-rows .settings-action", 0);
 	await page.waitFor(`!!document.querySelector("#script-editor-overlay .cm-content")`, {
 		label: "editor open",
 	});
 	const id = await page.evaluate(`${STORED}[0]?.id`);
 	page.check(
-		"the editor is /settings/scripts/<id>",
-		(await page.evaluate("location.hash")) === `#/settings/scripts/${id}`
+		"the editor is /settings/tools/<id>",
+		(await page.evaluate("location.hash")) === `#/settings/tools/${id}`
 	);
 	page.check(
 		"the Scripts tab stays active in the editor",
-		(await page.count(".settings-menu button.scripts.active")) === 1
+		(await page.count(".settings-menu button.tools.active")) === 1
 	);
 	const editorBox = await page.rect(".script-editor");
 	const settingsBox = await page.rect("#settings .settings-modal");
@@ -247,11 +248,11 @@ export default async function run(page) {
 	page.check(
 		"Escape closes the editor alone",
 		(await page.count("#settings")) === 1 &&
-			(await page.evaluate("location.hash")) === "#/settings/scripts"
+			(await page.evaluate("location.hash")) === "#/settings/tools"
 	);
 	page.check(
 		"the focus goes back to what opened the editor (the example's button)",
-		await page.evaluate(FOCUSED(".scripts-examples .btn"))
+		await page.evaluate(FOCUSED(".scripts-example-rows .settings-action"))
 	);
 
 	// Back in the list: one flat list, no folder headings, and switched off
@@ -300,7 +301,7 @@ export default async function run(page) {
 	page.check("the copy is off", copy?.enabled === false);
 	page.check(
 		"the URL follows the copy",
-		(await page.evaluate("location.hash")) === `#/settings/scripts/${copy?.id}`
+		(await page.evaluate("location.hash")) === `#/settings/tools/${copy?.id}`
 	);
 
 	// Delete asks first (the question over the editor), then goes back to
@@ -318,7 +319,7 @@ export default async function run(page) {
 	page.check("the copy is deleted", (await page.evaluate(`${STORED}.length`)) === 1);
 	page.check(
 		"with its row gone, the focus lands on New script",
-		await page.evaluate(FOCUSED(".scripts-actions .btn"))
+		await page.evaluate(FOCUSED(".scripts-actions .settings-action"))
 	);
 	await page.waitFor(`!document.querySelector("#confirm-dialog-overlay.opened")`, {
 		label: "confirm closed",
@@ -350,25 +351,21 @@ export default async function run(page) {
 				"Answers !ping"
 	);
 
-	// Off again: the library greys out, each row keeps its own switch and
-	// says nothing of running (a script's last error still shows), and the
-	// editor's URL leads to the tab.
+	// Off again: the library goes (the scripts are kept, the note says
+	// so), and the editor's URL leads to the tab.
 	await page.click('input[name="enableScripting"]');
-	await page.waitFor(`document.querySelector(".scripts-library")?.inert === true`, {
-		label: "library inert",
+	await page.waitFor(`!document.querySelector(".scripts-library")`, {
+		label: "library gone",
 	});
-	const states = await page.evaluate(
-		`[...document.querySelectorAll(".scripts-item")].map((li) => (li.querySelector(".scripts-state")?.textContent.trim() ?? "") + "/" + (li.querySelector("input").title ?? ""))`
-	);
 	page.check(
-		`with Lua off a row shows no state but an error (${states.join(", ")})`,
-		states.length > 0 && states.every((s) => s === "/" || s === "Error/Error")
+		"the note says the scripts are kept",
+		(await page.count(".settings-scripts code")) === 1
 	);
-	await page.evaluate(`location.hash = "#/settings/scripts/${id}"`);
+	await page.evaluate(`location.hash = "#/settings/tools/${id}"`);
 	await page.sleep(300);
 	page.check(
 		"the editor is not reachable while off",
-		(await page.evaluate("location.hash")) === "#/settings/scripts" &&
+		(await page.evaluate("location.hash")) === "#/settings/tools" &&
 			(await page.count("#script-editor-overlay")) === 0
 	);
 	await page.screenshot("scripts-off-again");

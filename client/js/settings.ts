@@ -14,8 +14,9 @@ import {setConversationsEnabled} from "./irc/conversationStore";
 import {setClosedQueriesKept} from "./irc/closedQueries";
 import {forgetPrivateTerms, loadAll} from "./translate/channelStore";
 import {setKeepAlive} from "./helpers/keepAlive";
-import {effectiveTheme} from "./helpers/themeAppearance";
-import {themeHref} from "./helpers/themeHref";
+import {effectiveTheme, heldHalf, pairMedia, themePartner} from "./helpers/themeAppearance";
+import {themeHref, themeNameOf} from "./helpers/themeHref";
+import {noteTheme} from "./helpers/themeTrace";
 import {currentPlatform, PLATFORM_DEFAULTS} from "./helpers/platformDefaults";
 import {setMatchSystemTextSize} from "./helpers/systemTextSize";
 import {setScriptingEnabled} from "./irc/scripting/enabled";
@@ -87,7 +88,6 @@ function loadTheme(store: TypedStore): void {
 	void themeScene.setTheme(value);
 
 	const themeEl = document.getElementById("theme");
-	const themeUrl = themeHref(value);
 
 	if (!(themeEl instanceof HTMLLinkElement)) {
 		throw new Error("theme element is not a link");
@@ -99,6 +99,50 @@ function loadTheme(store: TypedStore): void {
 		throw new Error("theme is missing href attribute");
 	}
 
+	// What the early loader (loading-error-handlers.js) linked, the first
+	// time through: recorded when it is neither the chosen theme nor its
+	// partner, the one case where the screen and the setting disagree.
+	if (appliedTheme === null) {
+		const early = themeNameOf(hrefAttr.value);
+
+		if (early && early !== chosen && early !== themePartner(chosen)) {
+			noteTheme("early-loader", early, chosen);
+		}
+	}
+
+	// Following the system with a paired theme, both halves are linked, each
+	// under its own media query, and #theme keeps whichever it holds
+	// (heldHalf): the browser switches between them in the frame the mode
+	// changes, with nothing to load. Otherwise #theme alone, for all media.
+	const partner = store.state.settings.matchSystemAppearance ? themePartner(value) : null;
+	let linked = value;
+
+	if (partner) {
+		linked = heldHalf(themeNameOf(hrefAttr.value), value, partner);
+		const other = linked === value ? partner : value;
+		const found = document.getElementById("theme-partner");
+		const partnerEl = found instanceof HTMLLinkElement ? found : document.createElement("link");
+
+		if (partnerEl !== found) {
+			partnerEl.id = "theme-partner";
+			partnerEl.rel = "stylesheet";
+			themeEl.after(partnerEl);
+		}
+
+		themeEl.media = pairMedia(linked) ?? "";
+
+		if (partnerEl.getAttribute("href") !== themeHref(other)) {
+			partnerEl.setAttribute("href", themeHref(other));
+		}
+
+		partnerEl.media = pairMedia(other) ?? "";
+	} else {
+		themeEl.removeAttribute("media");
+		document.getElementById("theme-partner")?.remove();
+	}
+
+	const themeUrl = themeHref(linked);
+
 	// Nothing to do when the theme on screen is already this one: applyAll,
 	// the matchSystemAppearance toggle and a mode change that leaves an
 	// unpaired theme alone all land here, and rewriting theme-color each time
@@ -106,7 +150,7 @@ function loadTheme(store: TypedStore): void {
 	// (loading-error-handlers.js) has usually set the href already, so the
 	// first call is measured against what this function last applied, not
 	// the href: the browser chrome's colour is still this function's to set.
-	if (value === appliedTheme) {
+	if (value === appliedTheme && hrefAttr.value === themeUrl) {
 		applyMessageLayout(store, value);
 		return;
 	}
@@ -158,9 +202,6 @@ function followScheme(store: TypedStore): void {
 }
 
 const defaultConfig = {
-	advanced: {
-		default: false,
-	},
 	autocomplete: {
 		sync: true,
 		default: true,
@@ -185,10 +226,6 @@ const defaultConfig = {
 		sync: true,
 		default: "",
 	},
-	awayMessage: {
-		sync: true,
-		default: "",
-	},
 	// Android shell only (Settings → General → Background connection): the
 	// foreground service that keeps the connections through Doze. applyAll
 	// re-applies it at every launch — quietly, the permission prompt is the
@@ -198,9 +235,6 @@ const defaultConfig = {
 		apply(store: TypedStore, value: boolean, auto?: boolean) {
 			void setKeepAlive(value, auto === true);
 		},
-	},
-	links: {
-		default: true,
 	},
 	// Display language: "auto" (follow the browser) or a locale tag from
 	// client/js/i18n/available.ts (generated). apply() resolves, lazy-loads
@@ -466,10 +500,6 @@ const defaultConfig = {
 		sync: true,
 		default: "trusted",
 	},
-	uploadCanvas: {
-		sync: true,
-		default: true,
-	},
 	// Report own input activity as `+typing` TAGMSGs (IRCv3 typing client tag).
 	sendTypingNotifications: {
 		sync: true,
@@ -508,15 +538,10 @@ const defaultConfig = {
 			}
 		},
 	},
-	// Always available: the server's history, or what is loaded when it has no search.
-	searchEnabled: {
-		sync: true,
-		default: true,
-	},
 	// Lua scripting (Settings → Scripts → Enable Lua). Off by
 	// default: while off the script manager never creates its sandbox, so
 	// the Fengari chunk — the Lua parser/interpreter — is never fetched,
-	// no script handler or /lua command can run, and the Scripts tab shows
+	// no script handler or /lua command can run, and the scripts list on Tools shows
 	// only the switch. applyAll runs this at boot, before networks dial.
 	enableScripting: {
 		default: false,

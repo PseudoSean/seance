@@ -34,7 +34,8 @@
 <script lang="ts">
 // A user's avatar (draft/metadata-2 `avatar`), or their initial on a tile
 // in the colour of the text around it (inside a nick: the nick colour): beside a nick in a line, in the user list, in the
-// sidebar and the account settings. Whether the picture itself loads is
+// sidebar and the account settings; and a channel's, in the channel browser,
+// from the value its LIST row carried (`value`). Whether the picture itself loads is
 // avatars/policy.ts's call; a picture that fails, or is absurdly large,
 // falls back to the tile for the rest of the page. Decorative: the nick is
 // always next to it, so it is hidden from assistive technology.
@@ -58,10 +59,15 @@ export default defineComponent({
 	props: {
 		uuid: {type: String, required: true},
 		nick: {type: String, required: true},
+		/** The value to draw instead of the registry's: a WHOIS reply's, a channel's LIST row's. */
+		value: {type: String, required: false},
 		/** The line's account-tag, when shown beside a line. */
 		account: {type: String, required: false},
 		self: Boolean,
-		size: {type: String as PropType<"line" | "list" | "card" | "large">, default: "line"},
+		size: {
+			type: String as PropType<"line" | "list" | "browse" | "card" | "large">,
+			default: "line",
+		},
 	},
 	setup(props) {
 		const store = useStore();
@@ -72,6 +78,7 @@ export default defineComponent({
 			viewFor(store, {
 				uuid: props.uuid,
 				nick: props.nick,
+				value: props.value,
 				account: props.account,
 				self: props.self,
 			})

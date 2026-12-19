@@ -23,6 +23,7 @@
 						v-for="item in items"
 						:key="item.key"
 						:class="['upload-preview-item', 'kind-' + item.kind]"
+						:data-plan="item.plan"
 					>
 						<div class="upload-preview-media">
 							<img
@@ -202,10 +203,6 @@
 	opacity: 0.85;
 }
 
-#upload-preview .upload-preview-note.plan-strip {
-	color: var(--button-color);
-}
-
 #upload-preview .upload-preview-remove {
 	width: 28px;
 	height: 28px;
@@ -274,8 +271,10 @@ import {MetadataPlan, UploadConfirmRequest, metadataPlan} from "../js/upload";
 // an audio control, or a badge with the extension — lets the user drop any of
 // them, and answers with the ones to send. An empty answer cancels the lot.
 //
-// The note under an image says what the "remove metadata" setting will do to
-// it, so the user knows a photo's EXIF goes and an animation stays whole.
+// A photo the canvas can re-encode always loses its location and camera
+// details, with no switch: nobody wants them on the filehost. An image the
+// canvas would not touch says why in a note of its own (an animation is sent
+// whole).
 
 type PreviewKind = "image" | "video" | "audio" | "file";
 
@@ -296,8 +295,9 @@ const noteForPlan = (
 	plan: MetadataPlan
 ): string =>
 	({
-		strip: t("upload.noteStrip"),
-		off: t("upload.noteOff"),
+		// Every photo the canvas can redraw loses its location and camera
+		// details without a word: nobody wants them on the filehost.
+		strip: "",
 		animated: t("upload.noteAnimated"),
 		unsupported: t("upload.noteUnsupported"),
 		"not-image": "",
@@ -418,7 +418,7 @@ export default defineComponent({
 			// Through the reactive array, not the objects above: a write to a
 			// raw object never re-renders, and the plan lands after the fact.
 			for (const item of items.value) {
-				void metadataPlan(item.file, store.state.settings.uploadCanvas).then((plan) => {
+				void metadataPlan(item.file).then((plan) => {
 					item.plan = plan;
 				});
 			}

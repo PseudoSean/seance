@@ -1,52 +1,117 @@
 <template>
 	<div>
-		<h2>{{ t("settings.notifications.pushHeading") }}</h2>
-		<div>
-			<!-- A desktop shell takes no push (webpush.ts pushBackend): only the
-			     do-not-disturb schedule and the desktop-shell note apply. -->
-			<template v-if="!desktopShell">
-				<div class="push-networks-hint">
-					{{ t("settings.notifications.pushPerNetwork") }}
-				</div>
-				<div
-					id="label-push-key-change"
-					class="push-networks-hint"
-					role="heading"
-					aria-level="3"
-				>
-					{{ t("settings.notifications.keyChangeIntro") }}
-				</div>
-				<div role="group" aria-labelledby="label-push-key-change">
-					<label class="opt">
-						<input
-							:checked="store.state.settings.pushKeyChange === 'ask'"
-							type="radio"
-							name="pushKeyChange"
-							value="ask"
-						/>
-						{{ t("settings.notifications.keyChangeAsk") }}
-					</label>
-					<label class="opt">
-						<input
-							:checked="store.state.settings.pushKeyChange === 'trust'"
-							type="radio"
-							name="pushKeyChange"
-							value="trust"
-						/>
-						{{ t("settings.notifications.keyChangeTrust") }}
-					</label>
-					<label class="opt">
-						<input
-							:checked="store.state.settings.pushKeyChange === 'ignore'"
-							type="radio"
-							name="pushKeyChange"
-							value="ignore"
-						/>
-						{{ t("settings.notifications.keyChangeIgnore") }}
-					</label>
-				</div>
-			</template>
-			<div class="dnd-schedule">
+		<!-- What stops notifications working comes first, as a banner. -->
+		<div class="settings-banner">
+			<div v-if="store.state.pushNotificationState === 'stale'" id="pushStale" class="error">
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.stale") }}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'unsupported'" class="error">
+				{{ t("settings.notifications.unsupported") }}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'desktop-shell'" class="error">
+				{{ t("settings.notifications.desktopShellNote") }}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'not-installed'" class="error">
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.iosNotInstalled") }}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'denied'" class="error">
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{
+					androidShell
+						? t("settings.notifications.pushDeniedAndroid")
+						: t("settings.notifications.pushDenied")
+				}}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'server-unsupported'" class="error">
+				{{ t("settings.notifications.serverUnsupported") }}
+			</div>
+			<div v-if="store.state.pushNotificationState === 'blocked'" class="error">
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.pushBlocked") }}
+			</div>
+			<!-- The shells notify through the OS (helpers/nativeAlerts.ts). -->
+			<div
+				v-if="!nativeShell && store.state.desktopNotificationState === 'unsupported'"
+				class="error"
+			>
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.browserUnsupported") }}
+			</div>
+			<div
+				v-if="!nativeShell && store.state.desktopNotificationState === 'nohttps'"
+				class="error"
+			>
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.noHttps") }}
+			</div>
+			<!-- Push's denied note says this and more: say it once. -->
+			<div
+				v-if="
+					!nativeShell &&
+					store.state.desktopNotificationState === 'blocked' &&
+					store.state.pushNotificationState !== 'denied'
+				"
+				class="error"
+			>
+				<strong>{{ t("settings.notifications.warning") }}</strong
+				>:
+				{{ t("settings.notifications.browserBlocked") }}
+			</div>
+		</div>
+		<h2 id="label-notify-about">{{ t("settings.notifications.aboutHeading") }}</h2>
+		<div class="settings-list" role="group" aria-labelledby="label-notify-about">
+			<label class="opt">
+				<input
+					:checked="!store.state.settings.notifyAllMessages"
+					type="radio"
+					name="notifyAbout"
+					@change.stop="setNotifyAll(false)"
+				/>
+				{{ t("settings.notifications.aboutHighlights") }}
+			</label>
+			<label class="opt">
+				<input
+					:checked="store.state.settings.notifyAllMessages"
+					type="radio"
+					name="notifyAbout"
+					@change.stop="setNotifyAll(true)"
+				/>
+				{{ t("settings.notifications.aboutEverything") }}
+			</label>
+		</div>
+		<p class="settings-list-foot push-networks-hint">
+			{{ t("settings.notifications.aboutNote", {appName}) }}
+		</p>
+		<div class="settings-list notify-sound-list">
+			<!-- The switch's label is laid out as contents, so the play
+			     button can sit between its words and its switch. -->
+			<div class="notification-sound">
+				<label class="opt">
+					<input
+						v-switch
+						:checked="store.state.settings.notification"
+						type="checkbox"
+						name="notification"
+					/>
+					{{ t("settings.notifications.soundSwitch") }}
+				</label>
+				<button
+					id="play"
+					type="button"
+					:aria-label="t('settings.notifications.playSound')"
+					:title="t('settings.notifications.playSound')"
+					@click.prevent="playNotification"
+				/>
+			</div>
+			<div class="dnd-schedule" data-settings-choice="dnd-schedule">
 				<label class="opt">
 					<input
 						v-switch
@@ -56,11 +121,8 @@
 					/>
 					{{ t("dnd.scheduleToggle") }}
 				</label>
-				<!-- Inactive while the schedule is off: dimmed and disabled. -->
-				<fieldset
-					:class="['dnd-schedule-fields', {disabled: !schedule.enabled}]"
-					:disabled="!schedule.enabled"
-				>
+				<!-- Its hours and days show only while the schedule is on. -->
+				<fieldset v-if="schedule.enabled" class="dnd-schedule-fields">
 					<!-- One sentence, "From [start] until [end]", cut around its two
 					     fields (frameSegments): each label holds the words before
 					     its field. -->
@@ -96,199 +158,120 @@
 						</label>
 					</div>
 				</fieldset>
-				<p class="dnd-schedule-hint">
-					{{ t("dnd.scheduleHint", {appName}) }}
+				<p v-if="schedule.enabled" class="dnd-schedule-hint">
+					{{ t("dnd.scheduleNote") }}
 				</p>
 			</div>
-			<div v-if="store.state.pushNotificationState === 'stale'" id="pushStale" class="error">
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.stale") }}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'unsupported'" class="error">
-				{{ t("settings.notifications.unsupported") }}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'desktop-shell'" class="error">
-				{{ t("settings.notifications.desktopShellNote") }}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'not-installed'" class="error">
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.iosNotInstalled") }}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'denied'" class="error">
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{
-					androidShell
-						? t("settings.notifications.pushDeniedAndroid")
-						: t("settings.notifications.pushDenied")
-				}}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'server-unsupported'" class="error">
-				{{ t("settings.notifications.serverUnsupported") }}
-			</div>
-			<div v-if="store.state.pushNotificationState === 'blocked'" class="error">
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.pushBlocked") }}
-			</div>
-			<details v-if="!desktopShell" class="push-diagnostics" @toggle="onDiagnosticsToggle">
-				<summary>{{ t("settings.notifications.diagnosticsHeading") }}</summary>
-				<p class="push-networks-hint">{{ t("settings.notifications.diagnosticsHelp") }}</p>
-				<div class="opt push-diagnostics-actions">
-					<button id="pushSubscribeNow" @click.prevent="subscribeNow">
-						{{ t("settings.notifications.subscribeNow") }}
-					</button>
-					<button id="pushDiagnosticsRefresh" @click.prevent="refreshDiagnostics">
-						{{ t("settings.notifications.refreshDiagnostics") }}
-					</button>
-					<button id="pushDiagnosticsCopy" @click.prevent="copyDiagnostics">
-						{{
-							copied
-								? t("settings.notifications.copied")
-								: t("settings.notifications.copyDiagnostics")
-						}}
-					</button>
-				</div>
-				<pre id="pushDiagnostics" ref="report" class="push-diagnostics-report">{{
-					diagnosticsText
-				}}</pre>
-			</details>
 		</div>
 
-		<h2>{{ t("settings.notifications.browserHeading") }}</h2>
+		<StayConnected />
+
+		<h2>{{ t("settings.notifications.networksHeading") }}</h2>
 		<div>
-			<div class="push-networks-hint">
-				{{ t("settings.notifications.browserPerNetwork") }}
-			</div>
-			<!-- The shells notify through the OS (helpers/nativeAlerts.ts). -->
+			<p v-if="networkRows.length === 0" class="push-networks-hint">
+				{{ t("settings.notifications.noNetworks") }}
+			</p>
 			<div
-				v-if="!nativeShell && store.state.desktopNotificationState === 'unsupported'"
-				class="error"
+				v-for="row in networkRows"
+				:key="row.uuid"
+				class="network-alerts"
+				data-settings-choice="network-alerts"
 			>
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.browserUnsupported") }}
+				<div class="network-alerts-name">{{ row.name }}</div>
+				<div class="settings-list">
+					<label class="opt">
+						<input
+							v-switch
+							type="checkbox"
+							:checked="row.alerts"
+							@change.stop="
+								setAlerts(row.uuid, ($event.target as HTMLInputElement).checked)
+							"
+						/>
+						{{ t("settings.notifications.alertsOpen", {appName}) }}
+					</label>
+					<label v-if="row.pushable" class="opt">
+						<input
+							v-switch
+							type="checkbox"
+							:checked="row.push"
+							@change.stop="
+								setPush(row.uuid, ($event.target as HTMLInputElement).checked)
+							"
+						/>
+						{{ t("settings.notifications.pushClosed", {appName}) }}
+					</label>
+					<div v-if="row.pushable && row.push && row.stale" class="network-alerts-stale">
+						<span>{{ t("form.pushStaleHint") }}</span>
+						<button type="button" class="btn" @click.prevent="renew(row.uuid)">
+							{{ t("form.pushRenew") }}
+						</button>
+					</div>
+				</div>
 			</div>
-			<div
-				v-if="!nativeShell && store.state.desktopNotificationState === 'nohttps'"
-				class="error"
+			<p
+				v-if="!desktopShell && store.state.settings.pushKeyChange !== 'ask'"
+				class="push-networks-hint push-key-policy"
 			>
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.noHttps") }}
-			</div>
-			<div
-				v-if="!nativeShell && store.state.desktopNotificationState === 'blocked'"
-				class="error"
-			>
-				<strong>{{ t("settings.notifications.warning") }}</strong
-				>:
-				{{ t("settings.notifications.browserBlocked") }}
-			</div>
+				{{
+					store.state.settings.pushKeyChange === "trust"
+						? t("settings.notifications.keyPolicyTrust")
+						: t("settings.notifications.keyPolicyIgnore")
+				}}
+				<button type="button" class="btn" @click.prevent="askOnKeyChange">
+					{{ t("settings.notifications.keyPolicyAsk") }}
+				</button>
+			</p>
 		</div>
-		<div>
-			<label class="opt">
-				<input
-					v-switch
-					:checked="store.state.settings.notification"
-					type="checkbox"
-					name="notification"
-				/>
-				{{ t("settings.notifications.sound") }}
-			</label>
-		</div>
-		<div>
-			<div class="opt">
-				<button id="play" @click.prevent="playNotification">
-					{{ t("settings.notifications.playSound") }}
+
+		<template v-if="!store.state.serverConfiguration?.public">
+			<h2 id="label-highlights">{{ t("settings.notifications.highlightsHeading") }}</h2>
+			<div class="settings-list">
+				<div class="settings-field word-chips-field">
+					<label for="highlights">{{ t("settings.notifications.highlights") }}</label>
+					<WordChips name="highlights" input-id="highlights" :label="highlightsLabel" />
+				</div>
+				<div class="settings-field word-chips-field">
+					<label for="highlightExceptions">{{
+						t("settings.notifications.highlightExceptions")
+					}}</label>
+					<WordChips
+						name="highlightExceptions"
+						input-id="highlightExceptions"
+						:label="highlightExceptionsLabel"
+					/>
+				</div>
+			</div>
+			<p class="settings-list-foot">{{ t("settings.notifications.wordsNote") }}</p>
+		</template>
+
+		<details v-if="!desktopShell" class="push-diagnostics" @toggle="onDiagnosticsToggle">
+			<summary>{{ t("settings.notifications.diagnosticsHeading") }}</summary>
+			<p class="push-networks-hint">{{ t("settings.notifications.diagnosticsHelp") }}</p>
+			<div class="opt push-diagnostics-actions">
+				<button id="pushSubscribeNow" @click.prevent="subscribeNow">
+					{{ t("settings.notifications.subscribeNow") }}
+				</button>
+				<button id="pushDiagnosticsRefresh" @click.prevent="refreshDiagnostics">
+					{{ t("settings.notifications.refreshDiagnostics") }}
+				</button>
+				<button id="pushDiagnosticsCopy" @click.prevent="copyDiagnostics">
+					{{
+						copied
+							? t("settings.notifications.copied")
+							: t("settings.notifications.copyDiagnostics")
+					}}
 				</button>
 			</div>
-		</div>
-
-		<div>
-			<label class="opt">
-				<input
-					v-switch
-					:checked="store.state.settings.notifyAllMessages"
-					type="checkbox"
-					name="notifyAllMessages"
-				/>
-				{{ t("settings.notifications.notifyAll") }}
-			</label>
-		</div>
-
-		<div>
-			<label class="opt">
-				<input
-					v-switch
-					:checked="store.state.settings.highlightMessages"
-					type="checkbox"
-					name="highlightMessages"
-				/>
-				{{ t("settings.notifications.highlight") }}
-				<span
-					class="tooltipped tooltipped-n tooltipped-no-delay"
-					:aria-label="highlightHelp"
-				>
-					<button class="extra-help" />
-				</span>
-			</label>
-		</div>
-
-		<div v-if="!store.state.serverConfiguration?.public">
-			<label class="opt">
-				<label for="highlights" class="opt">
-					{{ t("settings.notifications.highlights") }}
-					<span
-						class="tooltipped tooltipped-n tooltipped-no-delay"
-						:aria-label="highlightsHelp"
-					>
-						<button class="extra-help" />
-					</span>
-				</label>
-				<input
-					id="highlights"
-					dir="auto"
-					:value="store.state.settings.highlights"
-					type="text"
-					name="highlights"
-					class="input"
-					autocomplete="off"
-					:placeholder="commaListPlaceholder"
-				/>
-			</label>
-		</div>
-
-		<div v-if="!store.state.serverConfiguration?.public">
-			<label class="opt">
-				<label for="highlightExceptions" class="opt">
-					{{ t("settings.notifications.highlightExceptions") }}
-					<span
-						class="tooltipped tooltipped-n tooltipped-no-delay"
-						:aria-label="highlightExceptionsHelp"
-					>
-						<button class="extra-help" />
-					</span>
-				</label>
-				<input
-					id="highlightExceptions"
-					dir="auto"
-					:value="store.state.settings.highlightExceptions"
-					type="text"
-					name="highlightExceptions"
-					class="input"
-					autocomplete="off"
-					:placeholder="commaListPlaceholder"
-				/>
-			</label>
-		</div>
+			<pre id="pushDiagnostics" ref="report" class="push-diagnostics-report">{{
+				diagnosticsText
+			}}</pre>
+		</details>
 	</div>
 </template>
 
 <script lang="ts">
-import {computed, defineComponent, onMounted, ref} from "vue";
+import {computed, defineComponent, onMounted, onUnmounted, ref} from "vue";
 import {useStore} from "../../js/store";
 import {useI18n} from "../../js/i18n";
 import webpush from "../../js/webpush";
@@ -296,21 +279,24 @@ import dnd from "../../js/dnd";
 import {DAYS, HHMM, weekdayName, type DndSchedule} from "../../js/helpers/dnd";
 import {frameSegments, KEEP} from "../../js/i18n/core";
 import {isAndroidShell, isDesktopShell} from "../../js/helpers/shell";
-import {nativeAlertsAvailable} from "../../js/helpers/nativeAlerts";
+import {askNativeAlertPermission, nativeAlertsAvailable} from "../../js/helpers/nativeAlerts";
 import {playNotificationSound} from "../../js/helpers/notificationSound";
+import * as saved from "../../js/irc/saved-networks";
+import StayConnected from "./StayConnected.vue";
+import WordChips from "./WordChips.vue";
+import {themeTraceText} from "../../js/helpers/themeTrace";
 
 export default defineComponent({
 	name: "NotificationSettings",
+	components: {StayConnected, WordChips},
 	setup() {
 		const store = useStore();
 		const {t, locale} = useI18n();
 
-		const highlightHelp = computed(() => t("settings.notifications.highlightHelp"));
-		const highlightsHelp = computed(() => t("settings.notifications.highlightsHelp"));
-		const highlightExceptionsHelp = computed(() =>
-			t("settings.notifications.highlightExceptionsHelp")
+		const highlightsLabel = computed(() => t("settings.notifications.highlights"));
+		const highlightExceptionsLabel = computed(() =>
+			t("settings.notifications.highlightExceptions")
 		);
-		const commaListPlaceholder = computed(() => t("settings.notifications.commaList"));
 		// Two names on frameSegments on purpose: each half is a <label> around
 		// its own time field, so the halves stay in "from … until …" order.
 		const windowParts = computed(() =>
@@ -351,9 +337,77 @@ export default defineComponent({
 			update({days});
 		};
 
+		// Each saved network's two switches, the same flags its editor sets
+		// (SavedNetwork.notifyEnabled, .pushEnabled). The list is read again
+		// whenever it is written (saved-networks.ts onSavedNetworksChange).
+		const savedTick = ref(0);
+		let stopSaved: (() => void) | null = null;
+
 		onMounted(() => {
 			webpush.refresh();
+			stopSaved = saved.onSavedNetworksChange(() => savedTick.value++);
 		});
+
+		onUnmounted(() => stopSaved?.());
+
+		const desktopShell = isDesktopShell();
+		const networkRows = computed(() => {
+			void savedTick.value;
+			return saved.list().map((net) => ({
+				uuid: net.uuid,
+				name: saved.displayName(net),
+				alerts: saved.notifyEnabledOf(net),
+				push: saved.pushEnabledOf(net),
+				// The editor offers push only with an account to sign in to.
+				pushable: !desktopShell && net.sasl === "plain",
+				stale: webpush.networkPushInfo(net.uuid).stale,
+			}));
+		});
+
+		const saveFlag = (
+			uuid: string,
+			patch: {notifyEnabled?: boolean; pushEnabled?: boolean}
+		) => {
+			const net = saved.get(uuid);
+
+			if (!net) {
+				return;
+			}
+
+			// Read before the save: the push side reacts to a change.
+			const pushWas = saved.pushEnabledOf(net);
+			webpush.onNetworkSaved(saved.save({...net, ...patch}), pushWas);
+		};
+
+		/** The switch is the user gesture: ask for the permission the first
+		 * time alerts are switched on (NetworkForm.vue onNotifyToggle). */
+		const setAlerts = (uuid: string, on: boolean) => {
+			saveFlag(uuid, {notifyEnabled: on});
+
+			if (!on) {
+				return;
+			}
+
+			if (nativeAlertsAvailable()) {
+				void askNativeAlertPermission();
+			} else if (
+				typeof Notification !== "undefined" &&
+				Notification.permission === "default"
+			) {
+				void Notification.requestPermission().catch(() => undefined);
+			}
+		};
+
+		const setPush = (uuid: string, on: boolean) => saveFlag(uuid, {pushEnabled: on});
+		const renew = (uuid: string) => webpush.renew(uuid);
+		const askOnKeyChange = () =>
+			void store.dispatch("settings/update", {
+				name: "pushKeyChange",
+				value: "ask",
+				sync: true,
+			});
+		const setNotifyAll = (value: boolean) =>
+			void store.dispatch("settings/update", {name: "notifyAllMessages", value, sync: true});
 
 		const playNotification = () => {
 			void playNotificationSound().catch(() => undefined);
@@ -367,7 +421,9 @@ export default defineComponent({
 		const copied = ref(false);
 
 		const refreshDiagnostics = async () => {
-			diagnosticsText.value = await webpush.diagnostics();
+			// The theme record rides along: this is the one report a tester
+			// can copy and send (helpers/themeTrace.ts).
+			diagnosticsText.value = `${await webpush.diagnostics()}\n\n${themeTraceText()}`;
 		};
 
 		const onDiagnosticsToggle = (event: Event) => {
@@ -407,12 +463,16 @@ export default defineComponent({
 		return {
 			store,
 			t,
-			highlightHelp,
-			highlightsHelp,
-			highlightExceptionsHelp,
-			commaListPlaceholder,
+			highlightsLabel,
+			highlightExceptionsLabel,
 			androidShell: isAndroidShell(),
-			desktopShell: isDesktopShell(),
+			desktopShell,
+			networkRows,
+			setAlerts,
+			setPush,
+			renew,
+			askOnKeyChange,
+			setNotifyAll,
 			nativeShell: nativeAlertsAvailable(),
 			playNotification,
 			diagnosticsText,

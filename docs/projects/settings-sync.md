@@ -51,11 +51,16 @@ already takes between two devices (browser check
 `tools/scenarios/presence-shared.mjs`). nefarious2 sends a private key's
 notification with the visibility `private`, and only to the account's own
 sessions, under the nick of the session that set it (`m_metadata.c`,
-`metadata_notify_subscribers`). So a notification is ours when it says
-`private` or names our own nick (`handlers/metadata.ts` `ours`): another
-device logged in under another nick, not sharing a bouncer session, is
-heard too. Someone else's public key of the same name names their nick and
-is ignored. A connection that logs in or out after registration (a 900
+`metadata_notify_subscribers`). A notification is taken only when it names
+our own nick (`handlers/metadata.ts` `ours`). One under another nick that
+says `private` is likely another device of the account, but nothing in the
+line proves it: taken, another user's would be merged into this
+device's settings (their theme, aliases and lists) and uploaded as ours.
+So it only makes the client read its own value again (`METADATA * GET`,
+whose 761 names our nick; `IrcClient.rereadOwnMetadata`). The mute list,
+the shared presence keys and the closed queries follow the same rule.
+Someone else's public key of the same name names their nick and is
+ignored. A connection that logs in or out after registration (a 900
 or 901 from a SASL exchange after 001; nefarious2 sends neither for a
 login through services) forgets the pointer it read, and a login
 subscribes and reads the account's keys as registration does
@@ -336,13 +341,13 @@ device notes what it holds instead (`l` on the entry in its own copy,
 `sync/document.ts` `reconcile`), so the difference is not read as a change
 made on that device and uploaded over the other devices' value.
 
-- **Roams (29)**: `autocomplete`, `nickPostfix`, `coloredNicks`,
-  `highlightMessages`, `highlights`, `highlightExceptions`, `awayMessage`,
+- **Roams (26)**: `autocomplete`, `nickPostfix`, `coloredNicks`,
+  `highlightMessages`, `highlights`, `highlightExceptions`,
   `locale`, `markdown`, `motd`, `showSeconds`, `use12hClock`,
   `statusMessages`, `translateInto`, `translateAlsoRead`,
   `translateFormality`, `ownMessages`, `theme`, `messageLayout`,
   `psGroupMessages`, `psWords`, `media`, `mediaReveal`, `avatarLoad`,
-  `uploadCanvas`, `sendTypingNotifications`, `searchEnabled`,
+  `sendTypingNotifications`,
   `notifyAllMessages`, `pushKeyChange`.
 - **Stays on the device (20)**: the UI scale and text (`fontSize`,
   `matchSystemTextSize`, `matchSystemAppearance`), the notification sound
@@ -354,7 +359,26 @@ made on that device and uploaded over the other devices' value.
   `translateLlmDevice`, `translateOpusDevice`, `translateNllbDevice`,
   `translateLlmModel`, `psAnimation`, `psPauseWhenAway`), and what does not
   roam anyway (`userStyles`, `enableScripting`).
-- **Neither (2)**: `links` and `advanced`, which nothing reads any more.
+
+### Settings taken away
+
+A setting the app no longer has is named in `helpers/retiredSettings.ts`,
+for good: `awayMessage` (TheLounge's server set it on the user once their
+last client left; Seance has no server to do that), `links` and `advanced`
+(nothing read them any more) and `searchEnabled` (no switch since the
+history search became always available), all removed on 2026-12-16 with
+the settings plan's first step, and `uploadCanvas` (photos always lose
+their location and camera details now), removed the same day. The store needs no list: it ignores a
+stored key it does not know and drops it at its next write, and a backup
+restored from an older file goes the same way.
+
+Sync does: an older build still writes the entry, and every newer one would
+keep it as received (§ The merge). The settings codec owns a retired name
+without reading or writing it (`sync/entries.ts`), and `diff` replaces any
+value held for it with a removal marker, even one the device could not
+take: an older build takes the marker as the default, and the entry leaves
+the file with the marker's 90 days. A device that brings the value back
+after that is answered with a new marker.
 
 ## Applying what arrives
 
